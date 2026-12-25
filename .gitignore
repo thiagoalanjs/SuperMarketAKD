@@ -8,3 +8,9 @@
 __pycache__/
 *.pyc
 .env
+
+/PDVAKD
+/pdv-worker
+/evidencias-pdv-local/
+/compile_commands.json
+/PDVAKD-*.pdf

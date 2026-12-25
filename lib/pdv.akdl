@@ -1,0 +1,271 @@
+// PDVAKD: domínio de venda em centavos inteiros; sem pagamentos reais.
+CALL_LIB AKDB;
+CALL_LIB AKJSON;
+CALL_LIB AKSTR;
+CALL_LIB AKTIME;
+CALL_LIB AKREGEX;
+CALL_LIB AKCONVERT;
+IMPORT_LIB "estoque.akdl";
+
+LIB PDV ::
+    Bool Fcc_PDVID(Str $VR_ID) ::
+        ret Fcc_REGEXMATCH("[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}",$VR_ID);
+    ::EFcc
+
+    Bool Fcc_PDVSCHEMA(Database $VR_DB) ::
+        IF !Fcc_SCHEMA($VR_DB) ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBEXEC($VR_DB,"CREATE TABLE IF NOT EXISTS pdv_carrinhos(id TEXT PRIMARY KEY,caixa TEXT NOT NULL,estado TEXT NOT NULL CHECK(estado IN ('ABERTO','VENDIDO','CANCELADO')),aberto INTEGER NOT NULL,finalizado INTEGER NOT NULL DEFAULT 0,total INTEGER NOT NULL DEFAULT 0,pago INTEGER NOT NULL DEFAULT 0,troco INTEGER NOT NULL DEFAULT 0,CHECK(total>=0 AND pago>=0 AND troco>=0),CHECK(estado<>'VENDIDO' OR (total>0 AND pago>=total AND troco=pago-total)))",Fcc_JSONARRAY())<0 ::
+            ret FALSE;
+        ::EIF
+        ret Fcc_DBEXEC($VR_DB,"CREATE TABLE IF NOT EXISTS pdv_itens(carrinho TEXT NOT NULL REFERENCES pdv_carrinhos(id),sku TEXT NOT NULL REFERENCES produtos(sku),nome TEXT NOT NULL,centavos INTEGER NOT NULL CHECK(centavos BETWEEN 1 AND 100000000),quantidade INTEGER NOT NULL CHECK(quantidade BETWEEN 1 AND 1000),PRIMARY KEY(carrinho,sku))",Fcc_JSONARRAY())>=0;
+    ::EFcc
+
+    Int Fcc_PDVERRO(Str $VR_M) ::
+        Psh >> "ERRO: " >> $VR_M \L;
+        ret 1;
+    ::EFcc
+
+    Int Fcc_PDVFALHA(Database $VR_DB, Str $VR_M) ::
+        Fcc_DBROLLBACK($VR_DB);
+        ret Fcc_PDVERRO($VR_M);
+    ::EFcc
+
+    Bool Fcc_PDVTRAVA(Database $VR_DB, Str $VR_ID) ::
+        IF !Fcc_PDVID($VR_ID) || !Fcc_DBBEGIN($VR_DB) ::
+            ret FALSE;
+        ::EIF
+        // Primeira instrução da transação é uma escrita: evita promoção de
+        // leitura concorrente para escrita com snapshot antigo no SQLite.
+        IF Fcc_DBEXEC($VR_DB,"UPDATE pdv_carrinhos SET estado=estado WHERE id=?",Fcc_P1($VR_ID))!=1 ::
+            Fcc_DBROLLBACK($VR_DB);
+            ret FALSE;
+        ::EIF
+        ret TRUE;
+    ::EFcc
+
+    Str Fcc_PDVESTADO(Database $VR_DB, Str $VR_ID) ::
+        DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT estado FROM pdv_carrinhos WHERE id=?",Fcc_P1($VR_ID));
+        IF $VR_R==NULL ::
+            ret "";
+        ::EIF
+        IF Fcc_DBROWS($VR_R)!=1 ::
+            ret "";
+        ::EIF
+        ret Fcc_DBTEXT($VR_R,0,0);
+    ::EFcc
+
+    Int Fcc_PDVNOVO(Database $VR_DB, Str $VR_ID, Str $VR_CAIXA) ::
+        IF !Fcc_PDVID($VR_ID) || !Fcc_REGEXMATCH("[A-Z0-9-]{1,24}",$VR_CAIXA) ::
+            ret Fcc_PDVERRO("Identificador de carrinho ou caixa inválido.");
+        ::EIF
+        Json $VR_P=Fcc_P1($VR_ID);
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_CAIXA));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT(Fcc_NOW()));
+        IF Fcc_DBEXEC($VR_DB,"INSERT INTO pdv_carrinhos(id,caixa,estado,aberto) VALUES(?,?,'ABERTO',?)",$VR_P)!=1 ::
+            ret Fcc_PDVERRO("Carrinho já existe ou banco indisponível.");
+        ::EIF
+        Psh >> "OK: carrinho aberto." \L;
+        ret 0;
+    ::EFcc
+
+    Int Fcc_PDVADD(Database $VR_DB, Str $VR_ID, Str $VR_COD, Int $VR_Q) ::
+        IF !Fcc_SKU($VR_COD) || $VR_Q<1 || $VR_Q>1000 ::
+            ret Fcc_PDVERRO("SKU/EAN ou quantidade inválida.");
+        ::EIF
+        IF !Fcc_PDVTRAVA($VR_DB,$VR_ID) ::
+            ret Fcc_PDVERRO("Carrinho inexistente ou banco ocupado.");
+        ::EIF
+        IF Fcc_PDVESTADO($VR_DB,$VR_ID)!="ABERTO" ::
+            ret Fcc_PDVFALHA($VR_DB,"Carrinho não está aberto.");
+        ::EIF
+        Json $VR_C=Fcc_P1($VR_COD);
+        Fcc_JSONPUSH($VR_C,Fcc_JSONFROMSTR($VR_COD));
+        DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT sku,nome,preco,estoque FROM produtos WHERE sku=? OR (ean<>'' AND ean=?)",$VR_C);
+        IF $VR_R==NULL ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao buscar produto.");
+        ::EIF
+        IF Fcc_DBROWS($VR_R)!=1 ::
+            ret Fcc_PDVFALHA($VR_DB,"Produto inexistente ou código ambíguo.");
+        ::EIF
+        Str $VR_SKU=Fcc_DBTEXT($VR_R,0,0);
+        Str $VR_N=Fcc_DBTEXT($VR_R,0,1);
+        Int $VR_PR=Fcc_DBINT($VR_R,0,2);
+        Int $VR_SALDO=Fcc_DBINT($VR_R,0,3);
+        IF $VR_PR<=0 ::
+            ret Fcc_PDVFALHA($VR_DB,"Produto sem preço de venda cadastrado.");
+        ::EIF
+        Json $VR_P=Fcc_P1($VR_ID);
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_SKU));
+        DbResult $VR_I=Fcc_DBQUERY($VR_DB,"SELECT quantidade,centavos FROM pdv_itens WHERE carrinho=? AND sku=?",$VR_P);
+        IF $VR_I==NULL ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao consultar carrinho.");
+        ::EIF
+        IF Fcc_DBROWS($VR_I)==1 ::
+            IF Fcc_DBINT($VR_I,0,1)!=$VR_PR ::
+                ret Fcc_PDVFALHA($VR_DB,"Preço mudou; remova o item e adicione novamente.");
+            ::EIF
+            $VR_Q=$VR_Q+Fcc_DBINT($VR_I,0,0);
+        ELSE ::
+            DbResult $VR_CONT=Fcc_DBQUERY($VR_DB,"SELECT count(*) FROM pdv_itens WHERE carrinho=?",Fcc_P1($VR_ID));
+            IF $VR_CONT==NULL ::
+                ret Fcc_PDVFALHA($VR_DB,"Falha ao contar itens.");
+            ::EIF
+            IF Fcc_DBINT($VR_CONT,0,0)>=40 ::
+                ret Fcc_PDVFALHA($VR_DB,"Limite de 40 itens distintos.");
+            ::EIF
+        ::EIF
+        IF $VR_Q>$VR_SALDO || $VR_Q>1000 ::
+            ret Fcc_PDVFALHA($VR_DB,"Estoque insuficiente ou quantidade acima do limite.");
+        ::EIF
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_N));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT($VR_PR));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT($VR_Q));
+        IF Fcc_DBEXEC($VR_DB,"INSERT INTO pdv_itens(carrinho,sku,nome,centavos,quantidade) VALUES(?,?,?,?,?) ON CONFLICT(carrinho,sku) DO UPDATE SET quantidade=excluded.quantidade",$VR_P)!=1 ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao incluir item.");
+        ::EIF
+        IF !Fcc_DBCOMMIT($VR_DB) ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao confirmar inclusão.");
+        ::EIF
+        Psh >> "OK: item incluído." \L;
+        ret 0;
+    ::EFcc
+
+    Int Fcc_PDVREM(Database $VR_DB, Str $VR_ID, Str $VR_SKU) ::
+        IF !Fcc_SKU($VR_SKU) || !Fcc_PDVTRAVA($VR_DB,$VR_ID) ::
+            ret Fcc_PDVERRO("Carrinho ou produto inválido.");
+        ::EIF
+        IF Fcc_PDVESTADO($VR_DB,$VR_ID)!="ABERTO" ::
+            ret Fcc_PDVFALHA($VR_DB,"Carrinho não está aberto.");
+        ::EIF
+        Json $VR_P=Fcc_P1($VR_ID);
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_SKU));
+        IF Fcc_DBEXEC($VR_DB,"DELETE FROM pdv_itens WHERE carrinho=? AND sku=?",$VR_P)!=1 ::
+            ret Fcc_PDVFALHA($VR_DB,"Item não encontrado.");
+        ::EIF
+        IF !Fcc_DBCOMMIT($VR_DB) ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao confirmar remoção.");
+        ::EIF
+        Psh >> "OK: item removido." \L;
+        ret 0;
+    ::EFcc
+
+    Int Fcc_PDVCANCELA(Database $VR_DB, Str $VR_ID) ::
+        IF !Fcc_PDVTRAVA($VR_DB,$VR_ID) ::
+            ret Fcc_PDVERRO("Carrinho inexistente ou banco ocupado.");
+        ::EIF
+        IF Fcc_PDVESTADO($VR_DB,$VR_ID)!="ABERTO" ::
+            ret Fcc_PDVFALHA($VR_DB,"Somente carrinho aberto pode ser cancelado.");
+        ::EIF
+        IF Fcc_DBEXEC($VR_DB,"UPDATE pdv_carrinhos SET estado='CANCELADO' WHERE id=?",Fcc_P1($VR_ID))!=1 ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao cancelar.");
+        ::EIF
+        IF !Fcc_DBCOMMIT($VR_DB) ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao confirmar cancelamento.");
+        ::EIF
+        Psh >> "OK: carrinho cancelado; estoque não alterado." \L;
+        ret 0;
+    ::EFcc
+
+    Int Fcc_PDVFINAL(Database $VR_DB, Str $VR_ID, Int $VR_PAGO) ::
+        IF $VR_PAGO<1 || $VR_PAGO>4000000000000 ::
+            ret Fcc_PDVERRO("Valor recebido inválido.");
+        ::EIF
+        IF !Fcc_PDVTRAVA($VR_DB,$VR_ID) ::
+            ret Fcc_PDVERRO("Carrinho inexistente ou banco ocupado; repita com o mesmo identificador.");
+        ::EIF
+        Str $VR_E=Fcc_PDVESTADO($VR_DB,$VR_ID);
+        IF $VR_E=="VENDIDO" ::
+            DbResult $VR_OLD=Fcc_DBQUERY($VR_DB,"SELECT pago FROM pdv_carrinhos WHERE id=?",Fcc_P1($VR_ID));
+            IF $VR_OLD==NULL ::
+                ret Fcc_PDVFALHA($VR_DB,"Falha ao recuperar venda.");
+            ::EIF
+            IF Fcc_DBINT($VR_OLD,0,0)!=$VR_PAGO ::
+                ret Fcc_PDVFALHA($VR_DB,"Venda já registrada com outro valor recebido.");
+            ::EIF
+            IF !Fcc_DBCOMMIT($VR_DB) ::
+                ret Fcc_PDVFALHA($VR_DB,"Falha ao recuperar venda.");
+            ::EIF
+            Psh >> "OK: venda já registrada; nenhuma baixa adicional." \L;
+            ret 0;
+        ::EIF
+        IF $VR_E!="ABERTO" ::
+            ret Fcc_PDVFALHA($VR_DB,"Carrinho não está aberto.");
+        ::EIF
+        DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT i.sku,i.quantidade,i.centavos,p.preco,p.estoque FROM pdv_itens i JOIN produtos p ON p.sku=i.sku WHERE i.carrinho=? ORDER BY i.sku",Fcc_P1($VR_ID));
+        IF $VR_R==NULL ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao consultar itens.");
+        ::EIF
+        IF Fcc_DBROWS($VR_R)<1 || Fcc_DBROWS($VR_R)>40 ::
+            ret Fcc_PDVFALHA($VR_DB,"Carrinho vazio ou acima do limite.");
+        ::EIF
+        Int $VR_TOTAL=0;
+        Int $VR_I;
+        FOR $VR_I=0;$VR_I<Fcc_DBROWS($VR_R);$VR_I++ ::
+            Int $VR_Q=Fcc_DBINT($VR_R,$VR_I,1);
+            Int $VR_PR=Fcc_DBINT($VR_R,$VR_I,2);
+            IF $VR_PR!=Fcc_DBINT($VR_R,$VR_I,3) || $VR_PR<=0 ::
+                ret Fcc_PDVFALHA($VR_DB,"Preço mudou; revise o carrinho.");
+            ::EIF
+            IF $VR_Q>Fcc_DBINT($VR_R,$VR_I,4) ::
+                ret Fcc_PDVFALHA($VR_DB,"Estoque insuficiente; revise o carrinho.");
+            ::EIF
+            $VR_TOTAL=$VR_TOTAL+$VR_Q*$VR_PR;
+        ::EFOR
+        IF $VR_PAGO<$VR_TOTAL ::
+            ret Fcc_PDVFALHA($VR_DB,"Valor recebido inferior ao total.");
+        ::EIF
+        // Usa a mesma operação atômica do SuperMarketAKD; qualquer falha
+        // posterior reverte todos os movimentos, preço e estado da venda.
+        FOR $VR_I=0;$VR_I<Fcc_DBROWS($VR_R);$VR_I++ ::
+            IF !Fcc_MOVIMENTO($VR_DB,Fcc_DBTEXT($VR_R,$VR_I,0),-Fcc_DBINT($VR_R,$VR_I,1),"PDV "+$VR_ID) ::
+                ret Fcc_PDVFALHA($VR_DB,"Falha na baixa; venda integralmente revertida.");
+            ::EIF
+        ::EFOR
+        Json $VR_P=Fcc_JSONARRAY();
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT(Fcc_NOW()));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT($VR_TOTAL));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT($VR_PAGO));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT($VR_PAGO-$VR_TOTAL));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_ID));
+        IF Fcc_DBEXEC($VR_DB,"UPDATE pdv_carrinhos SET estado='VENDIDO',finalizado=?,total=?,pago=?,troco=? WHERE id=? AND estado='ABERTO'",$VR_P)!=1 ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao registrar venda; baixa revertida.");
+        ::EIF
+        IF !Fcc_DBCOMMIT($VR_DB) ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao confirmar venda; verifique o carrinho antes de repetir.");
+        ::EIF
+        Psh >> "OK: venda registrada." \L;
+        ret 0;
+    ::EFcc
+
+    Int Fcc_PDVRESUMO(Database $VR_DB, Str $VR_ID) ::
+        IF !Fcc_PDVID($VR_ID) || !Fcc_DBBEGIN($VR_DB) ::
+            ret Fcc_PDVERRO("Identificador inválido ou banco ocupado.");
+        ::EIF
+        DbResult $VR_H=Fcc_DBQUERY($VR_DB,"SELECT estado,caixa,total,pago,troco,finalizado FROM pdv_carrinhos WHERE id=?",Fcc_P1($VR_ID));
+        IF $VR_H==NULL ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao consultar venda.");
+        ::EIF
+        IF Fcc_DBROWS($VR_H)!=1 ::
+            ret Fcc_PDVFALHA($VR_DB,"Carrinho inexistente.");
+        ::EIF
+        DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT sku,nome,quantidade,centavos FROM pdv_itens WHERE carrinho=? ORDER BY sku",Fcc_P1($VR_ID));
+        IF $VR_R==NULL ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao consultar itens.");
+        ::EIF
+        Int $VR_TOTAL=0;
+        Int $VR_I;
+        FOR $VR_I=0;$VR_I<Fcc_DBROWS($VR_R);$VR_I++ ::
+            $VR_TOTAL=$VR_TOTAL+Fcc_DBINT($VR_R,$VR_I,2)*Fcc_DBINT($VR_R,$VR_I,3);
+        ::EFOR
+        IF !Fcc_DBCOMMIT($VR_DB) ::
+            ret Fcc_PDVFALHA($VR_DB,"Falha ao consultar resumo.");
+        ::EIF
+        Psh >> "AKDPDV1\t" >> Fcc_DBTEXT($VR_H,0,0) >> "\t" >> Fcc_DBTEXT($VR_H,0,1) >> "\t" >> $VR_TOTAL >> "\t" >> Fcc_DBINT($VR_H,0,3) >> "\t" >> Fcc_DBINT($VR_H,0,4) >> "\t" >> Fcc_DBINT($VR_H,0,5) \L;
+        FOR $VR_I=0;$VR_I<Fcc_DBROWS($VR_R);$VR_I++ ::
+            Psh >> Fcc_DBTEXT($VR_R,$VR_I,0) >> "\t" >> Fcc_DBTEXT($VR_R,$VR_I,1) >> "\t" >> Fcc_DBINT($VR_R,$VR_I,2) >> "\t" >> Fcc_DBINT($VR_R,$VR_I,3) >> "\t" >> Fcc_DBINT($VR_R,$VR_I,2)*Fcc_DBINT($VR_R,$VR_I,3) \L;
+        ::EFOR
+        ret 0;
+    ::EFcc
+::ELIB

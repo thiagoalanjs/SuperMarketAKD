@@ -1,0 +1,57 @@
+CALL_LIB AKDB;
+CALL_LIB AKSYS;
+CALL_LIB AKREGEX;
+CALL_LIB AKCONVERT;
+IMPORT_LIB "lib/estoque.akdl";
+IMPORT_LIB "lib/pdv.akdl";
+
+Int Fcc_PDVCMD(Database $VR_DB) ::
+    Str $VR_CMD=Fcc_ARG(0);
+    IF $VR_CMD=="init" && Fcc_ARGCOUNT()==1 ::
+        IF Fcc_SEED($VR_DB) ::
+            Psh >> "OK" \L;
+            ret 0;
+        ::EIF
+        ret Fcc_PDVERRO("Falha ao iniciar catálogo.");
+    ::EIF
+    IF $VR_CMD=="new" && Fcc_ARGCOUNT()==3 ::
+        ret Fcc_PDVNOVO($VR_DB,Fcc_ARG(1),Fcc_ARG(2));
+    ::EIF
+    IF $VR_CMD=="add" && Fcc_ARGCOUNT()==4 ::
+        IF Fcc_REGEXMATCH("[0-9]{1,4}",Fcc_ARG(3)) ::
+            ret Fcc_PDVADD($VR_DB,Fcc_ARG(1),Fcc_ARG(2),Fcc_PARSEINT(Fcc_ARG(3),10));
+        ::EIF
+    ::EIF
+    IF $VR_CMD=="remove" && Fcc_ARGCOUNT()==3 ::
+        ret Fcc_PDVREM($VR_DB,Fcc_ARG(1),Fcc_ARG(2));
+    ::EIF
+    IF $VR_CMD=="cancel" && Fcc_ARGCOUNT()==2 ::
+        ret Fcc_PDVCANCELA($VR_DB,Fcc_ARG(1));
+    ::EIF
+    IF $VR_CMD=="summary" && Fcc_ARGCOUNT()==2 ::
+        ret Fcc_PDVRESUMO($VR_DB,Fcc_ARG(1));
+    ::EIF
+    IF $VR_CMD=="checkout" && Fcc_ARGCOUNT()==3 ::
+        IF Fcc_REGEXMATCH("[0-9]{1,13}",Fcc_ARG(2)) ::
+            ret Fcc_PDVFINAL($VR_DB,Fcc_ARG(1),Fcc_PARSEINT(Fcc_ARG(2),10));
+        ::EIF
+    ::EIF
+    ret Fcc_PDVERRO("Comando ou argumentos inválidos.");
+::EFcc
+
+Int Fcc_MAIN() ::
+    IF Fcc_ARGCOUNT()<1 ::
+        ret Fcc_PDVERRO("Informe um comando.");
+    ::EIF
+    Database $VR_DB=Fcc_DBOPEN("sqlite","dados/estoque.db",15000);
+    IF $VR_DB==NULL ::
+        ret Fcc_PDVERRO("Não foi possível abrir o banco.");
+    ::EIF
+    IF !Fcc_PDVSCHEMA($VR_DB) ::
+        Fcc_DBCLOSE($VR_DB);
+        ret Fcc_PDVERRO("Falha ao preparar as tabelas.");
+    ::EIF
+    Int $VR_R=Fcc_PDVCMD($VR_DB);
+    Fcc_DBCLOSE($VR_DB);
+    ret $VR_R;
+::EFcc

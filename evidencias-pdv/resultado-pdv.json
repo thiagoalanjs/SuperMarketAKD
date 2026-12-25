@@ -1,0 +1,101 @@
+{
+  "duracao_s": 4.998,
+  "stress": 1000,
+  "cenarios": [
+    {
+      "id": "PDV-01",
+      "status": "APROVADO",
+      "resultado": "Migração idempotente; 289 produtos, preços e saldos anteriores preservados"
+    },
+    {
+      "id": "PDV-02",
+      "status": "APROVADO",
+      "resultado": "Dois carrinhos persistentes independentes; ID duplicado/inválido recusado"
+    },
+    {
+      "id": "PDV-03",
+      "status": "APROVADO",
+      "resultado": "Carrinho acumula quantidade, soma exata 4899 centavos, sem reserva ou baixa antecipada"
+    },
+    {
+      "id": "PDV-04",
+      "status": "APROVADO",
+      "resultado": "Remoção atualiza total, item ausente recusado"
+    },
+    {
+      "id": "PDV-05",
+      "status": "APROVADO",
+      "resultado": "Sete entradas inválidas recusadas; carrinho inalterado (inclui produto sem preço)"
+    },
+    {
+      "id": "PDV-06",
+      "status": "APROVADO",
+      "resultado": "Pagamento insuficiente não baixa estoque e mantém carrinho aberto"
+    },
+    {
+      "id": "PDV-07",
+      "status": "APROVADO",
+      "resultado": "Venda persistida e estoque baixado na mesma transação; troco 103"
+    },
+    {
+      "id": "PDV-08",
+      "status": "APROVADO",
+      "resultado": "Retry idempotente; pagamento divergente, edição e cancelamento de venda recusados"
+    },
+    {
+      "id": "PDV-09",
+      "status": "APROVADO",
+      "resultado": "Cancelamento de carrinho aberto não altera estoque"
+    },
+    {
+      "id": "PDV-10",
+      "status": "APROVADO",
+      "resultado": "Carrinho vazio não pode ser finalizado"
+    },
+    {
+      "id": "PDV-11",
+      "status": "APROVADO",
+      "resultado": "Preço alterado após leitura exige revisão; venda revalidada com preço novo"
+    },
+    {
+      "id": "PDV-12",
+      "status": "APROVADO",
+      "resultado": "Estoque alterado pelo SuperMarketAKD após leitura impede venda integral"
+    },
+    {
+      "id": "PDV-13",
+      "status": "APROVADO",
+      "resultado": "Falha induzida na segunda baixa revertem primeira baixa e venda; repetição posterior aprovada"
+    },
+    {
+      "id": "PDV-14",
+      "status": "APROVADO",
+      "resultado": "Leitura de EAN real do catálogo encontra o produto e baixa estoque correto"
+    },
+    {
+      "id": "PDV-15",
+      "status": "APROVADO",
+      "resultado": "Dois caixas concorrem pela última unidade: uma venda, uma rejeição, saldo zero"
+    },
+    {
+      "id": "PDV-16",
+      "status": "APROVADO",
+      "resultado": "Dez finalizações concorrentes do mesmo carrinho: uma única baixa, retries idempotentes"
+    },
+    {
+      "id": "PDV-17",
+      "status": "APROVADO",
+      "resultado": "100 caixas concorrentes disputam 10 unidades: 10 vendas, 90 recusas por saldo, estoque zero; 0.058s"
+    },
+    {
+      "id": "PDV-18",
+      "status": "APROVADO",
+      "resultado": "1000 vendas reais com 24 processos concorrentes; total 199000 centavos, troco 1000, saldo zero; 4.407s"
+    },
+    {
+      "id": "PDV-19",
+      "status": "APROVADO",
+      "resultado": "Reconciliação completa: vendas, total, movimentos e SQLite íntegros; nenhum carrinho aberto/cancelado baixou estoque"
+    }
+  ]
+}

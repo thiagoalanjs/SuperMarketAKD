@@ -1,0 +1,19 @@
+CALL_LIB AKSYS;
+IMPORT_LIB "native/pdv.akdl";
+
+Int Fcc_MAIN() ::
+    Str $VR_CAIXA="CAIXA-01";
+    Str $VR_ID="";
+    IF Fcc_ARGCOUNT()>0 ::
+        $VR_CAIXA=Fcc_ARG(0);
+    ::EIF
+    IF Fcc_ARGCOUNT()>1 ::
+        $VR_ID=Fcc_ARG(1);
+    ::EIF
+    IF Fcc_PDVGUIOPEN($VR_CAIXA,$VR_ID)!=1 ::
+        Psh >> "Não foi possível iniciar PDVAKD (sessão GTK necessária)." \L;
+        ret 1;
+    ::EIF
+    Fcc_PDVGUIRUN();
+    ret 0;
+::EFcc
