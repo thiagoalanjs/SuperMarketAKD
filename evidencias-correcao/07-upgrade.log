@@ -1,0 +1,17 @@
+$ bash build.sh
+akdLang: compiled to supermarket-worker
+akdLang: compiled to SuperMarketAKD
+Pronto: ./run.sh
+$ ./supermarket-worker init
+OK
+$ ./supermarket-worker move SKU-0001 in 10 Teste migracao
+OK: movimentação registrada.
+$ ./supermarket-worker price SKU-0001 1299
+OK: preço de venda salvo.
+$ bash build.sh
+akdLang: compiled to supermarket-worker
+akdLang: compiled to SuperMarketAKD
+Pronto: ./run.sh
+$ ./supermarket-worker init
+OK
+PASS|UPGRADE-01|Dump lógico integral idêntico; saldo 10, preço 1299, histórico e cache preservados.

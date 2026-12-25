@@ -3,3 +3,8 @@
 /native/*.so
 /dados/estoque.db*
 /dados/imagens/local-*.jpg
+/dados-backup-*/
+/evidencias/
+__pycache__/
+*.pyc
+.env

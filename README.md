@@ -25,6 +25,16 @@ Ou compile com `AKDLANGC=/caminho/akdlangc ./build.sh`. O SQLite é criado em `d
 - Cache SQLite para consulta indisponível, com aviso explícito. Sem cache, sem valor inventado.
 - O estoque trabalha com unidades inteiras de SKU/embalagem, inclusive itens hortifrúti catalogados por pacote de 1 kg ou unidade. Não é um sistema fiscal ou de pesagem.
 
+## Atualização corretiva (25/12/2026)
+
+- Cadastro com seletores para setor, marca e embalagem; marca e embalagem permitem novos valores.
+- Validação dos 12 setores oficiais; erro mantém os campos preenchidos.
+- Estado vazio no histórico e preservação do cache ao reassociar o mesmo EAN.
+- Ajuste de contraste do diálogo e seleção automática do produto cadastrado.
+- Sem migração de schema ou sobrescrita do SQLite existente.
+
+**Validação:** 61 cenários obrigatórios, 1 consulta HTTPS real e 1 teste separado de atualização aprovados. 10 cenários visuais pendentes. Consulte [homologação](HOMOLOGACAO.md), [resultado da campanha](evidencias-correcao/resultado.json), [log de atualização](evidencias-correcao/07-upgrade.log) e [roteiro visual](ROTEIRO_VISUAL.md).
+
 ## API real de preços
 
 Open Prices, mantida pelo Open Food Facts:

@@ -139,6 +139,9 @@ Int Fcc_OPERAR(Database $VR_DB, Str $VR_CMD) ::
         ret Fcc_ERRO("Imagem ou produto inválido.");
     ::EIF
     IF $VR_CMD=="add" && Fcc_ARGCOUNT()==7 ::
+        IF !Fcc_SETOR(Fcc_ARG(4)) ::
+            ret Fcc_ERRO("Selecione um dos setores oficiais.");
+        ::EIF
         IF Fcc_CADASTRAR($VR_DB,Fcc_ARG(1),Fcc_ARG(2),Fcc_ARG(3),Fcc_ARG(4),Fcc_ARG(5),Fcc_ARG(6),"placeholder.jpg","Ilustração original","") ::
             Psh >> "OK: produto cadastrado." \L; ret 0;
         ::EIF
