@@ -45,7 +45,13 @@ static const char css[]=
  "menu menuitem label,menu menuitem cellview{color:#18372c;text-shadow:none;}"
  "menu menuitem:hover,menu menuitem:selected{background-color:#20774f;color:#ffffff;}"
  "menu menuitem:hover label,menu menuitem:hover cellview,menu menuitem:selected label,menu menuitem:selected cellview{color:#ffffff;}"
- "menu menuitem:disabled,menu menuitem:disabled label,menu menuitem:disabled cellview{color:#84958b;}";
+ "menu menuitem:disabled,menu menuitem:disabled label,menu menuitem:disabled cellview{color:#84958b;}"
+ ".akd-form,.akd-form .dialog-vbox,.akd-form .dialog-action-box{background-image:none;background-color:#f0f4f2;color:#18372c;}"
+ ".akd-form label{color:#18372c;}.akd-form label.small{color:#365e50;}"
+ ".akd-form label.form-error{color:#9b2529;background-color:#fff1f1;border-radius:6px;padding:8px;}"
+ ".akd-form entry,combobox entry{background-image:none;background-color:#ffffff;color:#18372c;caret-color:#18372c;}"
+ ".akd-form headerbar label,.akd-form button.primary label{color:#ffffff;}"
+ ".akd-form headerbar .subtitle{color:#d4e9df;}";
 
 static GtkWidget *box(GtkOrientation o,int gap,const char *klass){GtkWidget*w=gtk_box_new(o,gap);if(klass)gtk_style_context_add_class(gtk_widget_get_style_context(w),klass);return w;}
 static void add(GtkWidget*b,GtkWidget*w,gboolean expand){gtk_box_pack_start(GTK_BOX(b),w,expand,expand,0);}
@@ -125,6 +131,38 @@ static gboolean read_row(const char*line,gchar***fields,gint64 *stock,gint64 *pr
  if(g_strv_length(v)!=15||!safe_image(v[6])||!numeric(v[8],stock)||!numeric(v[9],price)||!numeric(v[10],min)||!numeric(v[11],ref)||!numeric(v[14],stamp)||*stock>1000000||*price>100000000||*min>1000000||*ref>100000000){g_strfreev(v);return FALSE;}
  *fields=v;return TRUE;
 }
+static gboolean option_present(GPtrArray *a,const char *value){
+ for(guint i=0;i<a->len;i++)if(!strcmp(g_ptr_array_index(a,i),value))return TRUE;
+ return FALSE;
+}
+static gint option_compare(gconstpointer a,gconstpointer b){
+ return g_utf8_collate(*(const gchar*const*)a,*(const gchar*const*)b);
+}
+static void option_add(GPtrArray*a,const char*value){
+ if(value&&*value&&!option_present(a,value))g_ptr_array_add(a,g_strdup(value));
+}
+static GPtrArray *catalog_options(GtkTreeModel*m,int column,const char*const*defaults){
+ GPtrArray*a=g_ptr_array_new_with_free_func(g_free);
+ if(defaults)for(int j=0;defaults[j];j++)option_add(a,defaults[j]);
+ GtkTreeIter it;gboolean valid=gtk_tree_model_get_iter_first(m,&it);
+ while(valid){gchar*v=NULL;gtk_tree_model_get(m,&it,column,&v,-1);option_add(a,v);g_free(v);valid=gtk_tree_model_iter_next(m,&it);}
+ g_ptr_array_sort(a,option_compare);return a;
+}
+static void refresh_categories(void){
+ gchar*old=gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(category));
+ GPtrArray*a=catalog_options(GTK_TREE_MODEL(store),CAT,cats);
+ gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(category));
+ gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(category),"Todos os setores");
+ int selected_index=0;
+ for(guint j=0;j<a->len;j++){
+  const char*v=g_ptr_array_index(a,j);
+  if(!strcmp(v,"Todos os setores"))continue;
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(category),v);
+  if(old&&!strcmp(old,v))selected_index=gtk_tree_model_iter_n_children(gtk_combo_box_get_model(GTK_COMBO_BOX(category)),NULL)-1;
+ }
+ gtk_combo_box_set_active(GTK_COMBO_BOX(category),selected_index);
+ g_free(old);g_ptr_array_unref(a);
+}
 static gboolean refresh(const char *preferred){
  const char*args[]={"./supermarket-worker","list",NULL};gchar*out=NULL;
  if(!local(args,&out)||!g_str_has_prefix(out,"AKDSTORE1")){notice(out);g_free(out);return FALSE;}
@@ -137,7 +175,7 @@ static gboolean refresh(const char *preferred){
   if(pix)g_object_unref(pix);
   g_free(sp);g_free(pp);g_free(rp);count++;units+=st;value+=st*pr;low+=st<=mn;g_strfreev(v);
  }
- g_strfreev(lines);loading=FALSE;
+ g_strfreev(lines);refresh_categories();loading=FALSE;
  gchar *vals[]={g_strdup_printf("%d",count),g_strdup_printf("%"G_GINT64_FORMAT,units),g_strdup_printf("%d",low),money(value)};
  for(int j=0;j<4;j++){gtk_label_set_text(GTK_LABEL(kpi[j]),vals[j]);g_free(vals[j]);}
  gtk_tree_model_filter_refilter(filter);GtkTreeModel*m=GTK_TREE_MODEL(filter);GtkTreeIter i;gboolean valid=gtk_tree_model_get_iter_first(m,&i),found=FALSE;
@@ -153,7 +191,7 @@ static void search_changed(GtkWidget*w,gpointer d){
  selection(sel,NULL);
 }
 static void mutate(const gchar *const *args,const char*sku){
- gchar*out=NULL;gboolean ok=local(args,&out);if(ok)refresh(sku);notice(out);g_free(out);
+ gchar*out=NULL;gboolean ok=local(args,&out);if(!ok||refresh(sku))notice(out);g_free(out);
 }
 static void move(GtkButton*b,gpointer d){
  (void)b;gchar *s=selected();if(!s)return;char q[32];g_snprintf(q,sizeof(q),"%d",gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(qty)));
@@ -190,7 +228,7 @@ static void photo_choose(GtkButton*b,gpointer d){
     gdk_pixbuf_composite(pix,rgb,0,0,gdk_pixbuf_get_width(pix),gdk_pixbuf_get_height(pix),0,0,1,1,GDK_INTERP_NEAREST,255);
     if(gdk_pixbuf_save(rgb,dst,"jpeg",&e,"quality","90",NULL)){
      const gchar*args[]={"./supermarket-worker","photo",sku,file,NULL};gchar*out=NULL;
-     if(local(args,&out)){refresh(sku);notice(out);}else{g_unlink(dst);notice(out);}
+     if(local(args,&out)){if(refresh(sku))notice(out);}else{g_unlink(dst);notice(out);}
      g_free(out);
     }else{g_unlink(dst);notice("Falha ao gravar a imagem local.");g_clear_error(&e);}
     g_object_unref(pix);g_object_unref(rgb);g_free(dst);g_free(file);
@@ -203,8 +241,9 @@ static void photo_choose(GtkButton*b,gpointer d){
 static void reference_done(GObject*o,GAsyncResult*r,gpointer d){
  (void)d;gchar*out=NULL,*err=NULL;GError*e=NULL;
  gboolean ok=g_subprocess_communicate_utf8_finish(G_SUBPROCESS(o),r,&out,&err,&e)&&g_subprocess_get_successful(G_SUBPROCESS(o));
- g_clear_object(&active);g_clear_pointer(&active_sku,g_free);
- if(window){gtk_spinner_stop(GTK_SPINNER(spinner));gchar*s=selected();refresh(s);g_free(s);if(out&&*out){g_strstrip(out);notice(out);}else notice(ok?"Consulta concluída.":"Consulta sem resposta válida; estoque preservado.");}
+ g_clear_object(&active);gchar*queried=g_steal_pointer(&active_sku);
+ if(window){gtk_spinner_stop(GTK_SPINNER(spinner));gchar*s=selected();gboolean refreshed=refresh(s);g_free(s);if(refreshed){if(out&&*out)g_strstrip(out);gchar*msg=g_strdup_printf("SKU %s • %s",queried?queried:"—",out&&*out?out:ok?"Consulta concluída.":"Consulta sem resposta válida; estoque preservado.");notice(msg);g_free(msg);}}
+ g_free(queried);
  g_free(out);g_free(err);g_clear_error(&e);
 }
 static void reference(GtkButton*b,gpointer d){
@@ -217,28 +256,75 @@ static void reference(GtkButton*b,gpointer d){
  last_query=g_get_monotonic_time();gtk_widget_set_sensitive(ref_btn,FALSE);gtk_spinner_start(GTK_SPINNER(spinner));notice("Consultando Open Prices via HTTPS…");
  g_subprocess_communicate_utf8_async(active,NULL,NULL,reference_done,NULL);
 }
+static gchar *history_text(const char*out){
+ gchar **lines=g_strsplit(out,"\n",-1);GString*t=g_string_new("QUANTIDADE     DATA/HORA                  MOTIVO\n\n");
+ int rows=0;
+ for(int i=1;lines[i];i++){gchar **v=g_strsplit(lines[i],"\t",3);if(g_strv_length(v)==3){g_string_append_printf(t,"%s%s     %s     %s\n",v[0][0]=='-'?"":"+",v[0],v[1],v[2]);rows++;}g_strfreev(v);}
+ if(!rows)g_string_append(t,"Nenhuma movimentação realizada.");
+ g_strfreev(lines);return g_string_free(t,FALSE);
+}
 static void history(GtkButton*b,gpointer d){
  (void)b;(void)d;gchar*s=selected();if(!s)return;const gchar*args[]={"./supermarket-worker","history",s,NULL};gchar*out=NULL;
  if(!local(args,&out)||!g_str_has_prefix(out,"AKDHIST1")){notice(out);g_free(out);g_free(s);return;}
  GtkWidget*dialog=gtk_dialog_new_with_buttons("Histórico de movimentos",GTK_WINDOW(window),GTK_DIALOG_MODAL,"Fechar",GTK_RESPONSE_CLOSE,NULL);
  gtk_window_set_default_size(GTK_WINDOW(dialog),660,390);GtkWidget*area=gtk_dialog_get_content_area(GTK_DIALOG(dialog));gtk_container_set_border_width(GTK_CONTAINER(area),14);
  GtkWidget*sc=gtk_scrolled_window_new(NULL,NULL);add(area,sc,TRUE);GtkWidget*tv=gtk_text_view_new();gtk_text_view_set_editable(GTK_TEXT_VIEW(tv),FALSE);gtk_text_view_set_cursor_visible(GTK_TEXT_VIEW(tv),FALSE);gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(tv),GTK_WRAP_WORD_CHAR);gtk_container_add(GTK_CONTAINER(sc),tv);
- gchar **lines=g_strsplit(out,"\n",-1);GString*t=g_string_new("QUANTIDADE     DATA/HORA                  MOTIVO\n\n");
- for(int i=1;lines[i];i++){gchar **v=g_strsplit(lines[i],"\t",3);if(g_strv_length(v)==3)g_string_append_printf(t,"%s%s     %s     %s\n",v[0][0]=='-'?"":"+",v[0],v[1],v[2]);g_strfreev(v);}
- if(!lines[1])g_string_append(t,"Nenhuma movimentação realizada.");
- gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(tv)),t->str,-1);
- g_string_free(t,TRUE);g_strfreev(lines);g_free(out);g_free(s);gtk_widget_show_all(dialog);gtk_dialog_run(GTK_DIALOG(dialog));gtk_widget_destroy(dialog);
+ gchar *text=history_text(out);
+ gtk_text_buffer_set_text(gtk_text_view_get_buffer(GTK_TEXT_VIEW(tv)),text,-1);
+ g_free(text);g_free(out);g_free(s);gtk_widget_show_all(dialog);gtk_dialog_run(GTK_DIALOG(dialog));gtk_widget_destroy(dialog);
+}
+static const char *brand_defaults[]={"Genérico","Não informada",NULL};
+static const char *pack_defaults[]={"unidade","unidade / embalagem","pacote","caixa","pote","lata","garrafa","sachê","bandeja","kg","100 g","250 g","500 g","1 kg","200 ml","350 ml","500 ml","1 L","2 L",NULL};
+static GtkWidget *form_combo(int column,const char*const*defaults,const char*initial,int max_length){
+ GtkWidget*w=column==CAT?gtk_combo_box_text_new():gtk_combo_box_text_new_with_entry();
+ GPtrArray*a;
+ if(column==CAT){a=g_ptr_array_new_with_free_func(g_free);for(int j=0;cats[j];j++)option_add(a,cats[j]);}
+ else a=catalog_options(GTK_TREE_MODEL(store),column,defaults);
+ int selected_index=0;
+ for(guint j=0;j<a->len;j++){const char*v=g_ptr_array_index(a,j);gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(w),v);if(!strcmp(v,initial))selected_index=(int)j;}
+ if(column!=CAT){GtkWidget*entry=gtk_bin_get_child(GTK_BIN(w));gtk_entry_set_max_length(GTK_ENTRY(entry),max_length);}
+ gtk_combo_box_set_active(GTK_COMBO_BOX(w),selected_index);g_ptr_array_unref(a);return w;
+}
+static gchar *form_value(GtkWidget*w){
+ if(GTK_IS_ENTRY(w))return g_strdup(gtk_entry_get_text(GTK_ENTRY(w)));
+ if(gtk_combo_box_get_has_entry(GTK_COMBO_BOX(w)))return g_strdup(gtk_entry_get_text(GTK_ENTRY(gtk_bin_get_child(GTK_BIN(w)))));
+ gchar*v=gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(w));return v?v:g_strdup("");
 }
 static void new_product(GtkButton*b,gpointer d){
- (void)b;(void)d;GtkWidget*dialog=gtk_dialog_new_with_buttons("Cadastrar produto",GTK_WINDOW(window),GTK_DIALOG_MODAL,"Cancelar",GTK_RESPONSE_CANCEL,"Cadastrar",GTK_RESPONSE_ACCEPT,NULL);
- GtkWidget*a=gtk_dialog_get_content_area(GTK_DIALOG(dialog));gtk_container_set_border_width(GTK_CONTAINER(a),18);GtkWidget*grid=gtk_grid_new();gtk_grid_set_row_spacing(GTK_GRID(grid),9);gtk_grid_set_column_spacing(GTK_GRID(grid),12);add(a,grid,TRUE);
+ (void)b;(void)d;GtkWidget*dialog=gtk_dialog_new_with_buttons("Cadastrar produto",GTK_WINDOW(window),GTK_DIALOG_MODAL|GTK_DIALOG_DESTROY_WITH_PARENT,"Cancelar",GTK_RESPONSE_CANCEL,"Cadastrar",GTK_RESPONSE_ACCEPT,NULL);
+ gtk_style_context_add_class(gtk_widget_get_style_context(dialog),"akd-form");
+ gtk_window_set_default_size(GTK_WINDOW(dialog),570,-1);
+ gtk_dialog_set_default_response(GTK_DIALOG(dialog),GTK_RESPONSE_ACCEPT);
+ GtkWidget*submit=gtk_dialog_get_widget_for_response(GTK_DIALOG(dialog),GTK_RESPONSE_ACCEPT);gtk_style_context_add_class(gtk_widget_get_style_context(submit),"primary");
+ GtkWidget*a=gtk_dialog_get_content_area(GTK_DIALOG(dialog));gtk_container_set_border_width(GTK_CONTAINER(a),20);
+ add(a,label("Preencha os dados do produto. O EAN é opcional.","muted"),FALSE);
+ GtkWidget*grid=gtk_grid_new();gtk_grid_set_row_spacing(GTK_GRID(grid),10);gtk_grid_set_column_spacing(GTK_GRID(grid),14);add(a,grid,TRUE);
  const char*names[]={"SKU (letras maiúsculas/números)","EAN (opcional)","Nome do produto","Setor","Marca","Embalagem"};
- GtkWidget*fields[6];for(int i=0;i<6;i++){GtkWidget*l=label(names[i],"small");gtk_grid_attach(GTK_GRID(grid),l,0,i,1,1);fields[i]=gtk_entry_new();gtk_entry_set_max_length(GTK_ENTRY(fields[i]),i==0?24:i==1?14:100);gtk_widget_set_size_request(fields[i],260,-1);gtk_grid_attach(GTK_GRID(grid),fields[i],1,i,1,1);}
- gtk_entry_set_text(GTK_ENTRY(fields[3]),"Mercearia");gtk_entry_set_text(GTK_ENTRY(fields[4]),"Genérico");gtk_entry_set_text(GTK_ENTRY(fields[5]),"unidade");
- gtk_widget_show_all(dialog);if(gtk_dialog_run(GTK_DIALOG(dialog))==GTK_RESPONSE_ACCEPT){
-  const gchar*args[]={"./supermarket-worker","add",gtk_entry_get_text(GTK_ENTRY(fields[0])),gtk_entry_get_text(GTK_ENTRY(fields[1])),gtk_entry_get_text(GTK_ENTRY(fields[2])),gtk_entry_get_text(GTK_ENTRY(fields[3])),gtk_entry_get_text(GTK_ENTRY(fields[4])),gtk_entry_get_text(GTK_ENTRY(fields[5])),NULL};
-  mutate(args,args[2]);
- }gtk_widget_destroy(dialog);
+ gchar*sector=gtk_combo_box_text_get_active_text(GTK_COMBO_BOX_TEXT(category));if(!sector)sector=g_strdup("Mercearia");
+ GtkWidget*fields[6];for(int i=0;i<6;i++){
+  GtkWidget*l=label(names[i],"small");gtk_grid_attach(GTK_GRID(grid),l,0,i,1,1);
+  if(i<3){fields[i]=gtk_entry_new();gtk_entry_set_max_length(GTK_ENTRY(fields[i]),i==0?24:i==1?14:120);gtk_entry_set_activates_default(GTK_ENTRY(fields[i]),TRUE);}
+  else if(i==3)fields[i]=form_combo(CAT,cats,sector,60);
+  else if(i==4)fields[i]=form_combo(BRAND,brand_defaults,"Genérico",100);
+  else fields[i]=form_combo(PACK,pack_defaults,"unidade",60);
+  gtk_widget_set_hexpand(fields[i],TRUE);gtk_widget_set_size_request(fields[i],320,-1);gtk_grid_attach(GTK_GRID(grid),fields[i],1,i,1,1);gtk_label_set_mnemonic_widget(GTK_LABEL(l),fields[i]);
+ }
+ g_free(sector);
+ add(a,label("Marca e embalagem: selecione uma opção ou digite uma nova. O setor deve ser um dos oficiais.","muted"),FALSE);
+ GtkWidget*error=label("","form-error");add(a,error,FALSE);
+ gtk_widget_show_all(dialog);gtk_widget_hide(error);gtk_widget_grab_focus(fields[0]);
+ while(gtk_dialog_run(GTK_DIALOG(dialog))==GTK_RESPONSE_ACCEPT){
+  gchar*v[6];for(int i=0;i<6;i++)v[i]=form_value(fields[i]);
+  const gchar*args[]={"./supermarket-worker","add",v[0],v[1],v[2],v[3],v[4],v[5],NULL};gchar*out=NULL;
+  gboolean ok=local(args,&out);
+  if(ok){
+   // A gravação já foi concluída; mostrar o novo SKU mesmo se o filtro anterior o ocultava.
+   loading=TRUE;gtk_entry_set_text(GTK_ENTRY(search),"");gtk_combo_box_set_active(GTK_COMBO_BOX(category),0);gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(low_only),FALSE);loading=FALSE;
+   if(refresh(v[0]))notice(out);
+  }else{gtk_label_set_text(GTK_LABEL(error),out);gtk_widget_show(error);}
+  g_free(out);for(int i=0;i<6;i++)g_free(v[i]);if(ok)break;
+ }
+ gtk_widget_destroy(dialog);
 }
 static void closed(GtkWidget*w,gpointer d){(void)w;(void)d;window=NULL;if(active)g_subprocess_force_exit(active);gtk_main_quit();}
 static void text_col(const char*title,int field,int width,gboolean expand){
@@ -289,7 +375,7 @@ int64_t gui_open(void){
  GtkWidget*foot=box(GTK_ORIENTATION_HORIZONTAL,8,NULL);add(root,foot,FALSE);spinner=gtk_spinner_new();add(foot,spinner,FALSE);status=label("Inicializando…","muted");add(foot,status,TRUE);
  g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(tree)),"changed",G_CALLBACK(selection),NULL);g_signal_connect(search,"search-changed",G_CALLBACK(search_changed),NULL);g_signal_connect(category,"changed",G_CALLBACK(search_changed),NULL);g_signal_connect(low_only,"toggled",G_CALLBACK(search_changed),NULL);
  gtk_widget_show_all(window);const gchar*args[]={"./supermarket-worker","init",NULL};gchar*out=NULL;
- if(local(args,&out)){refresh(NULL);notice("SQLite local • catálogo pronto • preços externos sob demanda");}else notice(out);
+ if(local(args,&out)){if(refresh(NULL))notice("SQLite local • catálogo pronto • preços externos sob demanda");}else notice(out);
  g_free(out);selection(gtk_tree_view_get_selection(GTK_TREE_VIEW(tree)),NULL);return 1;
 }
 int64_t gui_run(void){gtk_main();return 0;}

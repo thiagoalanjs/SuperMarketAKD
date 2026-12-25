@@ -1,0 +1,6 @@
+$ bash build.sh
+akdLang: compiled to supermarket-worker
+akdLang: compiled to SuperMarketAKD
+Pronto: ./run.sh
+
+exit=0 tempo=0.475s

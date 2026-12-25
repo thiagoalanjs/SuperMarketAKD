@@ -22,6 +22,11 @@ LIB ESTOQUE ::
         ret Fcc_STRLEN(Fcc_TRIM($VR_S)) > 0 && Fcc_STRLEN($VR_S) <= $VR_N && !Fcc_REGEXTEST("[[:cntrl:]]", $VR_S);
     ::EFcc
 
+    // Setores oficiais usados no cadastro e nos filtros GTK.
+    Bool Fcc_SETOR(Str $VR_S) ::
+        ret $VR_S=="Mercearia" || $VR_S=="Padaria" || $VR_S=="Hortifruti" || $VR_S=="Frios e laticínios" || $VR_S=="Açougue e congelados" || $VR_S=="Bebidas" || $VR_S=="Doces e snacks" || $VR_S=="Limpeza" || $VR_S=="Higiene e beleza" || $VR_S=="Bebê" || $VR_S=="Pet" || $VR_S=="Utilidades";
+    ::EFcc
+
     Bool Fcc_INTEIRO(Str $VR_S) ::
         ret Fcc_REGEXMATCH("[0-9]{1,8}", $VR_S);
     ::EFcc
@@ -58,7 +63,7 @@ LIB ESTOQUE ::
     ::EFcc
 
     Bool Fcc_CADASTRAR(Database $VR_DB, Str $VR_SKU, Str $VR_EAN, Str $VR_NOME, Str $VR_CAT, Str $VR_MARCA, Str $VR_EMB, Str $VR_IMAGE, Str $VR_CRED, Str $VR_FONTE) ::
-        IF !Fcc_SKU($VR_SKU) || ($VR_EAN != "" && !Fcc_EAN($VR_EAN)) || !Fcc_TEXTO($VR_NOME,120) || !Fcc_TEXTO($VR_CAT,60) || !Fcc_TEXTO($VR_MARCA,100) || !Fcc_TEXTO($VR_EMB,60) ::
+        IF !Fcc_SKU($VR_SKU) || ($VR_EAN != "" && !Fcc_EAN($VR_EAN)) || !Fcc_TEXTO($VR_NOME,120) || !Fcc_SETOR($VR_CAT) || !Fcc_TEXTO($VR_MARCA,100) || !Fcc_TEXTO($VR_EMB,60) ::
             ret FALSE;
         ::EIF
         IF !Fcc_REGEXMATCH("[A-Za-z0-9-]{1,48}[.]jpg", $VR_IMAGE) || !Fcc_TEXTO($VR_CRED,80) ::
@@ -71,8 +76,8 @@ LIB ESTOQUE ::
         Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_EAN));
         Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR(Fcc_TRIM($VR_NOME)));
         Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR(Fcc_TRIM($VR_CAT)));
-        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_MARCA));
-        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_EMB));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR(Fcc_TRIM($VR_MARCA)));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR(Fcc_TRIM($VR_EMB)));
         Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_IMAGE));
         Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_CRED));
         Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_FONTE));
@@ -144,6 +149,19 @@ LIB ESTOQUE ::
         ::EIF
         IF !Fcc_DBBEGIN($VR_DB) ::
             ret FALSE;
+        ::EIF
+        DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT ean FROM produtos WHERE sku=?",Fcc_P1($VR_SKU));
+        IF $VR_R==NULL ::
+            Fcc_DBROLLBACK($VR_DB);
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBROWS($VR_R)!=1 ::
+            Fcc_DBROLLBACK($VR_DB);
+            ret FALSE;
+        ::EIF
+        // Reassociação idempotente: só invalidar cache quando o EAN muda.
+        IF Fcc_DBTEXT($VR_R,0,0)==$VR_EAN ::
+            ret Fcc_DBCOMMIT($VR_DB);
         ::EIF
         Json $VR_P=Fcc_P1($VR_EAN);
         Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_SKU));

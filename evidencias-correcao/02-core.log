@@ -1,0 +1,42 @@
+$ akdlangc exec testes/test_core.akdl
+PASS|AKD-01|Abre SQLite em memória
+PASS|AKD-02|Cria schema
+PASS|AKD-03|Cadastra produto com apóstrofo
+PASS|AKD-04|Rejeita EAN duplicado
+PASS|AKD-05|Rejeita SKU duplicado
+PASS|AKD-06|Rejeita EAN não numérico
+PASS|AKD-07|Rejeita controle no nome
+PASS|AKD-08|Rejeita caminho de imagem fora do padrão
+PASS|AKD-09|Registra entrada de dez unidades
+PASS|AKD-10|Registra saída de quatro unidades
+PASS|AKD-11|Saldo igual a seis
+PASS|AKD-12|Rejeita saída acima do saldo
+PASS|AKD-13|Rejeita movimentação zero
+PASS|AKD-14|Rejeita quantidade acima do limite
+PASS|AKD-15|Rejeita produto ausente
+PASS|AKD-16|Saldo permanece seis
+PASS|AKD-17|Histórico contém apenas dois movimentos
+PASS|AKD-18|Aceita preço 1299 centavos
+PASS|AKD-19|Rejeita preço negativo
+PASS|AKD-20|Rejeita preço acima do teto
+PASS|AKD-21|Rejeita preço de produto ausente
+PASS|AKD-22|Aceita observação simulada válida
+PASS|AKD-23|Converte 10,49 em 1049 centavos
+PASS|AKD-24|Rejeita moeda diferente de BRL
+PASS|AKD-25|Rejeita país diferente de BR
+PASS|AKD-26|Rejeita referência negativa
+PASS|AKD-27|Rejeita fração incompatível com centavos
+PASS|AKD-28|Rejeita referência acima do limite
+PASS|AKD-29|Rejeita data inexistente
+PASS|AKD-30|Rejeita data futura
+PASS|AKD-31|Rejeita produto divergente
+PASS|AKD-32|Rejeita items não array
+PASS|AKD-33|Rejeita raiz JSON inválida
+PASS|AKD-34|Persiste referência simulada
+PASS|AKD-35|Preço de venda permanece 1299
+PASS|AKD-36|Associa novo EAN
+PASS|AKD-37|Rejeita referência do EAN anterior
+PASS|AKD-38|Invalida cache após troca de EAN
+38 verificações de domínio, persistência e preço externo aprovadas.
+
+exit=0 tempo=0.007s

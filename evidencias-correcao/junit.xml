@@ -1,0 +1,229 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="SuperMarketAKD" tests="72" failures="0" skipped="10">
+  <testcase classname="SuperMarketAKD.BUILD" name="BUILD-01 Compilação de dois executáveis akdLang e ponte GTK3">
+    <system-out>Executáveis e biblioteca compartilhada gerados 01-build.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-01 Abre SQLite em memória">
+    <system-out>Abre SQLite em memória 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-02 Cria schema">
+    <system-out>Cria schema 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-03 Cadastra produto com apóstrofo">
+    <system-out>Cadastra produto com apóstrofo 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-04 Rejeita EAN duplicado">
+    <system-out>Rejeita EAN duplicado 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-05 Rejeita SKU duplicado">
+    <system-out>Rejeita SKU duplicado 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-06 Rejeita EAN não numérico">
+    <system-out>Rejeita EAN não numérico 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-07 Rejeita controle no nome">
+    <system-out>Rejeita controle no nome 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-08 Rejeita caminho de imagem fora do padrão">
+    <system-out>Rejeita caminho de imagem fora do padrão 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-09 Registra entrada de dez unidades">
+    <system-out>Registra entrada de dez unidades 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-10 Registra saída de quatro unidades">
+    <system-out>Registra saída de quatro unidades 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-11 Saldo igual a seis">
+    <system-out>Saldo igual a seis 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-12 Rejeita saída acima do saldo">
+    <system-out>Rejeita saída acima do saldo 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-13 Rejeita movimentação zero">
+    <system-out>Rejeita movimentação zero 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-14 Rejeita quantidade acima do limite">
+    <system-out>Rejeita quantidade acima do limite 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-15 Rejeita produto ausente">
+    <system-out>Rejeita produto ausente 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-16 Saldo permanece seis">
+    <system-out>Saldo permanece seis 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-17 Histórico contém apenas dois movimentos">
+    <system-out>Histórico contém apenas dois movimentos 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-18 Aceita preço 1299 centavos">
+    <system-out>Aceita preço 1299 centavos 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-19 Rejeita preço negativo">
+    <system-out>Rejeita preço negativo 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-20 Rejeita preço acima do teto">
+    <system-out>Rejeita preço acima do teto 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-21 Rejeita preço de produto ausente">
+    <system-out>Rejeita preço de produto ausente 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-22 Aceita observação simulada válida">
+    <system-out>Aceita observação simulada válida 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-23 Converte 10,49 em 1049 centavos">
+    <system-out>Converte 10,49 em 1049 centavos 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-24 Rejeita moeda diferente de BRL">
+    <system-out>Rejeita moeda diferente de BRL 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-25 Rejeita país diferente de BR">
+    <system-out>Rejeita país diferente de BR 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-26 Rejeita referência negativa">
+    <system-out>Rejeita referência negativa 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-27 Rejeita fração incompatível com centavos">
+    <system-out>Rejeita fração incompatível com centavos 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-28 Rejeita referência acima do limite">
+    <system-out>Rejeita referência acima do limite 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-29 Rejeita data inexistente">
+    <system-out>Rejeita data inexistente 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-30 Rejeita data futura">
+    <system-out>Rejeita data futura 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-31 Rejeita produto divergente">
+    <system-out>Rejeita produto divergente 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-32 Rejeita items não array">
+    <system-out>Rejeita items não array 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-33 Rejeita raiz JSON inválida">
+    <system-out>Rejeita raiz JSON inválida 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-34 Persiste referência simulada">
+    <system-out>Persiste referência simulada 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-35 Preço de venda permanece 1299">
+    <system-out>Preço de venda permanece 1299 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-36 Associa novo EAN">
+    <system-out>Associa novo EAN 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-37 Rejeita referência do EAN anterior">
+    <system-out>Rejeita referência do EAN anterior 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.AKD" name="AKD-38 Invalida cache após troca de EAN">
+    <system-out>Invalida cache após troca de EAN 02-core.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-01 Catálogo e inicialização idempotente">
+    <system-out>Inicialização idempotente; 289 produtos, saldo e preços zero; listagem completa 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-02 Movimentação e saldo persistido">
+    <system-out>Entrada 12, saída 2, saldo 10 persistido 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-03 Operações inválidas não alteram o estoque">
+    <system-out>Quatro solicitações inválidas recusadas; saldo 10, histórico 2 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-04 Preço local em centavos">
+    <system-out>Preço em centavos mantido em 999 após rejeição de preço negativo 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-05 Cadastro e unicidade">
+    <system-out>Cadastro persistido com acento; duplicidade SKU e EAN recusadas 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-06 Histórico cronológico">
+    <system-out>Histórico retorna saídas e entradas em ordem cronológica inversa 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-07 Concorrência de oito saídas">
+    <system-out>8 saídas concorrentes: 5 aceitas, 3 recusadas; saldo final 0 e 7 movimentos 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-08 Integridade relacional do SQLite">
+    <system-out>SQLite integrity_check=ok; foreign_key_check sem violações 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-09 Fallback offline e preço local">
+    <system-out>Rede indisponível simulada; cache 1111 preservado, sem cache = SEM DADOS; preço local 1234 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-10 Associação de foto e nome restrito">
+    <system-out>Associação de foto válida persistida; nome fora do padrão rejeitado 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-11 Rejeição de setor inexistente e cadastro válido">
+    <system-out>FUNC-001: setor inválido recusado; valores válidos persistidos 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-12 Preservação de dados legados">
+    <system-out>Dados legados, estoque e preço preservados; catálogo continua legível 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-13 EAN idempotente e rejeição de duplicidade preservam cache">
+    <system-out>FUNC-003: mesmo EAN e tentativa duplicada preservam referência integral e preço 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-14 Troca efetiva de EAN invalida cache">
+    <system-out>Troca efetiva do EAN invalida cache, sem alterar preço local 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.INT" name="INT-15 Protocolo de histórico vazio">
+    <system-out>FUNC-002: protocolo de histórico vazio confirmado pelo worker real 03-integracao.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.GUI" name="GUI-01 CSS e contraste: validação sintática">
+    <system-out>CSS GTK3 aceito pelo parser 05-gui-headless.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.GUI" name="GUI-02 Conversão monetária (7 verificações)">
+    <system-out>7 verificações de conversão monetária aprovadas 05-gui-headless.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.GUI" name="GUI-03 Nome de arquivo (3 verificações)">
+    <system-out>3 verificações de nome de arquivo aprovadas 05-gui-headless.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.GUI" name="GUI-04 Decodificação das 289 imagens e miniaturas">
+    <system-out>289 arquivos de imagem decodificados; miniaturas &lt;= 44 px 05-gui-headless.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.GUI" name="GUI-05 Integração GIO assíncrona com worker">
+    <system-out>GIO executou worker nativo de forma assíncrona e leu o protocolo 05-gui-headless.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.GUI" name="GUI-06 Histórico vazio e preenchido (componente real)">
+    <system-out>FUNC-002: histórico vazio com e sem quebra de linha e histórico preenchido 05-gui-headless.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.GUI" name="GUI-07 Opções dinâmicas sem duplicatas (GtkListStore)">
+    <system-out>Opções construídas do catálogo completo, sem duplicatas; setores históricos, marcas, embalagens e padrões 05-gui-headless.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.LIVE" name="LIVE-01 Consulta HTTPS real e persistência da referência">
+    <system-out>API real; EAN=7896791904336; centavos=1049; data=2026-12-21; local=Internacional Supermercado / Cariacica; preço local=1234 06-api-real.log</system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-01 Abrir aplicativo nativo e conferir janela, cards e catálogo">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-02 Abrir seletor de setores em tema claro e escuro; selecionar Padaria">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-03 Pesquisar por SKU, nome e EAN; alternar filtro Reposição">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-04 Selecionar produto; conferir foto; abrir e cancelar seletor de imagem">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-05 Cadastrar produto de teste; incluir 12 unidades; retirar 2">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-06 Tentar saída de 11 unidades; verificar aviso, saldo 10 e histórico">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-07 Salvar preço R$ 12,99; reiniciar e confirmar persistência">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-08 Consultar EAN conhecido; confirmar spinner, responsividade e status API/cache/sem dados">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-09 Cadastro: seletores, contraste, marca/embalagem novas e erro mantém formulário">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+  <testcase classname="SuperMarketAKD.VIS" name="VIS-10 Cadastro com filtro ativo mostra novo SKU e histórico vazio na janela">
+    <skipped message="PENDENTE VISUAL: Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md." />
+    <system-out>Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md. </system-out>
+  </testcase>
+</testsuite>

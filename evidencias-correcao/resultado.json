@@ -1,0 +1,528 @@
+{
+  "ambiente": {
+    "inicio_utc": "2026-12-25T21:20:53.687935+00:00",
+    "sistema": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "sqlite_oraculo": "3.55.0",
+    "compilador": "akdLang SV 1.0.0-alpha.1\nStandard Version\nAcademic Knowledge Development Language\nTarget: x86_64-linux",
+    "sha256_compilador": "f157ae4a92f904f3ecba174d1c19d71e442f3b2e2991c36346d91b64289e8b2c",
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "gtk_pkgconfig": "Package gtk+-3.0 was not found in the pkg-config search path.\nPerhaps you should add the directory containing `gtk+-3.0.pc'\nto the PKG_CONFIG_PATH environment variable\nPackage 'gtk+-3.0', required by 'virtual:world', not found",
+    "live_solicitado": true,
+    "sha256:SuperMarketAKD": "b206a9aabd8d6d38bc857cf50b2ad26b938f1aa2bf1fbecbd148a5dc0a32a217",
+    "sha256:supermarket-worker": "eeb8db57394d854a352a1032274fd9c5e5b7a451caad14a1193ba2a76adc4714",
+    "sha256:native/libsupermarket.so": "69d5ce5560285a4f22b0c2aa40d38c554a2477d504c59000c9fe18d761786a6f",
+    "fim_utc": "2026-12-25T21:20:57.495693+00:00"
+  },
+  "gate_automatico": "APROVADO",
+  "contagens": {
+    "APROVADO": 62,
+    "PENDENTE VISUAL": 10
+  },
+  "cenarios": [
+    {
+      "id": "BUILD-01",
+      "cenario": "Compilação de dois executáveis akdLang e ponte GTK3",
+      "status": "APROVADO",
+      "evidencia": "01-build.log",
+      "resultado": "Executáveis e biblioteca compartilhada gerados"
+    },
+    {
+      "id": "AKD-01",
+      "cenario": "Abre SQLite em memória",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Abre SQLite em memória"
+    },
+    {
+      "id": "AKD-02",
+      "cenario": "Cria schema",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Cria schema"
+    },
+    {
+      "id": "AKD-03",
+      "cenario": "Cadastra produto com apóstrofo",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Cadastra produto com apóstrofo"
+    },
+    {
+      "id": "AKD-04",
+      "cenario": "Rejeita EAN duplicado",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita EAN duplicado"
+    },
+    {
+      "id": "AKD-05",
+      "cenario": "Rejeita SKU duplicado",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita SKU duplicado"
+    },
+    {
+      "id": "AKD-06",
+      "cenario": "Rejeita EAN não numérico",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita EAN não numérico"
+    },
+    {
+      "id": "AKD-07",
+      "cenario": "Rejeita controle no nome",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita controle no nome"
+    },
+    {
+      "id": "AKD-08",
+      "cenario": "Rejeita caminho de imagem fora do padrão",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita caminho de imagem fora do padrão"
+    },
+    {
+      "id": "AKD-09",
+      "cenario": "Registra entrada de dez unidades",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Registra entrada de dez unidades"
+    },
+    {
+      "id": "AKD-10",
+      "cenario": "Registra saída de quatro unidades",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Registra saída de quatro unidades"
+    },
+    {
+      "id": "AKD-11",
+      "cenario": "Saldo igual a seis",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Saldo igual a seis"
+    },
+    {
+      "id": "AKD-12",
+      "cenario": "Rejeita saída acima do saldo",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita saída acima do saldo"
+    },
+    {
+      "id": "AKD-13",
+      "cenario": "Rejeita movimentação zero",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita movimentação zero"
+    },
+    {
+      "id": "AKD-14",
+      "cenario": "Rejeita quantidade acima do limite",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita quantidade acima do limite"
+    },
+    {
+      "id": "AKD-15",
+      "cenario": "Rejeita produto ausente",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita produto ausente"
+    },
+    {
+      "id": "AKD-16",
+      "cenario": "Saldo permanece seis",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Saldo permanece seis"
+    },
+    {
+      "id": "AKD-17",
+      "cenario": "Histórico contém apenas dois movimentos",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Histórico contém apenas dois movimentos"
+    },
+    {
+      "id": "AKD-18",
+      "cenario": "Aceita preço 1299 centavos",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Aceita preço 1299 centavos"
+    },
+    {
+      "id": "AKD-19",
+      "cenario": "Rejeita preço negativo",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita preço negativo"
+    },
+    {
+      "id": "AKD-20",
+      "cenario": "Rejeita preço acima do teto",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita preço acima do teto"
+    },
+    {
+      "id": "AKD-21",
+      "cenario": "Rejeita preço de produto ausente",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita preço de produto ausente"
+    },
+    {
+      "id": "AKD-22",
+      "cenario": "Aceita observação simulada válida",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Aceita observação simulada válida"
+    },
+    {
+      "id": "AKD-23",
+      "cenario": "Converte 10,49 em 1049 centavos",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Converte 10,49 em 1049 centavos"
+    },
+    {
+      "id": "AKD-24",
+      "cenario": "Rejeita moeda diferente de BRL",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita moeda diferente de BRL"
+    },
+    {
+      "id": "AKD-25",
+      "cenario": "Rejeita país diferente de BR",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita país diferente de BR"
+    },
+    {
+      "id": "AKD-26",
+      "cenario": "Rejeita referência negativa",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita referência negativa"
+    },
+    {
+      "id": "AKD-27",
+      "cenario": "Rejeita fração incompatível com centavos",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita fração incompatível com centavos"
+    },
+    {
+      "id": "AKD-28",
+      "cenario": "Rejeita referência acima do limite",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita referência acima do limite"
+    },
+    {
+      "id": "AKD-29",
+      "cenario": "Rejeita data inexistente",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita data inexistente"
+    },
+    {
+      "id": "AKD-30",
+      "cenario": "Rejeita data futura",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita data futura"
+    },
+    {
+      "id": "AKD-31",
+      "cenario": "Rejeita produto divergente",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita produto divergente"
+    },
+    {
+      "id": "AKD-32",
+      "cenario": "Rejeita items não array",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita items não array"
+    },
+    {
+      "id": "AKD-33",
+      "cenario": "Rejeita raiz JSON inválida",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita raiz JSON inválida"
+    },
+    {
+      "id": "AKD-34",
+      "cenario": "Persiste referência simulada",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Persiste referência simulada"
+    },
+    {
+      "id": "AKD-35",
+      "cenario": "Preço de venda permanece 1299",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Preço de venda permanece 1299"
+    },
+    {
+      "id": "AKD-36",
+      "cenario": "Associa novo EAN",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Associa novo EAN"
+    },
+    {
+      "id": "AKD-37",
+      "cenario": "Rejeita referência do EAN anterior",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Rejeita referência do EAN anterior"
+    },
+    {
+      "id": "AKD-38",
+      "cenario": "Invalida cache após troca de EAN",
+      "status": "APROVADO",
+      "evidencia": "02-core.log",
+      "resultado": "Invalida cache após troca de EAN"
+    },
+    {
+      "id": "INT-01",
+      "cenario": "Catálogo e inicialização idempotente",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Inicialização idempotente; 289 produtos, saldo e preços zero; listagem completa"
+    },
+    {
+      "id": "INT-02",
+      "cenario": "Movimentação e saldo persistido",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Entrada 12, saída 2, saldo 10 persistido"
+    },
+    {
+      "id": "INT-03",
+      "cenario": "Operações inválidas não alteram o estoque",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Quatro solicitações inválidas recusadas; saldo 10, histórico 2"
+    },
+    {
+      "id": "INT-04",
+      "cenario": "Preço local em centavos",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Preço em centavos mantido em 999 após rejeição de preço negativo"
+    },
+    {
+      "id": "INT-05",
+      "cenario": "Cadastro e unicidade",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Cadastro persistido com acento; duplicidade SKU e EAN recusadas"
+    },
+    {
+      "id": "INT-06",
+      "cenario": "Histórico cronológico",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Histórico retorna saídas e entradas em ordem cronológica inversa"
+    },
+    {
+      "id": "INT-07",
+      "cenario": "Concorrência de oito saídas",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "8 saídas concorrentes: 5 aceitas, 3 recusadas; saldo final 0 e 7 movimentos"
+    },
+    {
+      "id": "INT-08",
+      "cenario": "Integridade relacional do SQLite",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "SQLite integrity_check=ok; foreign_key_check sem violações"
+    },
+    {
+      "id": "INT-09",
+      "cenario": "Fallback offline e preço local",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Rede indisponível simulada; cache 1111 preservado, sem cache = SEM DADOS; preço local 1234"
+    },
+    {
+      "id": "INT-10",
+      "cenario": "Associação de foto e nome restrito",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Associação de foto válida persistida; nome fora do padrão rejeitado"
+    },
+    {
+      "id": "INT-11",
+      "cenario": "Rejeição de setor inexistente e cadastro válido",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "FUNC-001: setor inválido recusado; valores válidos persistidos"
+    },
+    {
+      "id": "INT-12",
+      "cenario": "Preservação de dados legados",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Dados legados, estoque e preço preservados; catálogo continua legível"
+    },
+    {
+      "id": "INT-13",
+      "cenario": "EAN idempotente e rejeição de duplicidade preservam cache",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "FUNC-003: mesmo EAN e tentativa duplicada preservam referência integral e preço"
+    },
+    {
+      "id": "INT-14",
+      "cenario": "Troca efetiva de EAN invalida cache",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "Troca efetiva do EAN invalida cache, sem alterar preço local"
+    },
+    {
+      "id": "INT-15",
+      "cenario": "Protocolo de histórico vazio",
+      "status": "APROVADO",
+      "evidencia": "03-integracao.log",
+      "resultado": "FUNC-002: protocolo de histórico vazio confirmado pelo worker real"
+    },
+    {
+      "id": "GUI-01",
+      "cenario": "CSS e contraste: validação sintática",
+      "status": "APROVADO",
+      "evidencia": "05-gui-headless.log",
+      "resultado": "CSS GTK3 aceito pelo parser"
+    },
+    {
+      "id": "GUI-02",
+      "cenario": "Conversão monetária (7 verificações)",
+      "status": "APROVADO",
+      "evidencia": "05-gui-headless.log",
+      "resultado": "7 verificações de conversão monetária aprovadas"
+    },
+    {
+      "id": "GUI-03",
+      "cenario": "Nome de arquivo (3 verificações)",
+      "status": "APROVADO",
+      "evidencia": "05-gui-headless.log",
+      "resultado": "3 verificações de nome de arquivo aprovadas"
+    },
+    {
+      "id": "GUI-04",
+      "cenario": "Decodificação das 289 imagens e miniaturas",
+      "status": "APROVADO",
+      "evidencia": "05-gui-headless.log",
+      "resultado": "289 arquivos de imagem decodificados; miniaturas <= 44 px"
+    },
+    {
+      "id": "GUI-05",
+      "cenario": "Integração GIO assíncrona com worker",
+      "status": "APROVADO",
+      "evidencia": "05-gui-headless.log",
+      "resultado": "GIO executou worker nativo de forma assíncrona e leu o protocolo"
+    },
+    {
+      "id": "GUI-06",
+      "cenario": "Histórico vazio e preenchido (componente real)",
+      "status": "APROVADO",
+      "evidencia": "05-gui-headless.log",
+      "resultado": "FUNC-002: histórico vazio com e sem quebra de linha e histórico preenchido"
+    },
+    {
+      "id": "GUI-07",
+      "cenario": "Opções dinâmicas sem duplicatas (GtkListStore)",
+      "status": "APROVADO",
+      "evidencia": "05-gui-headless.log",
+      "resultado": "Opções construídas do catálogo completo, sem duplicatas; setores históricos, marcas, embalagens e padrões"
+    },
+    {
+      "id": "LIVE-01",
+      "cenario": "Consulta HTTPS real e persistência da referência",
+      "status": "APROVADO",
+      "evidencia": "06-api-real.log",
+      "resultado": "API real; EAN=7896791904336; centavos=1049; data=2026-12-21; local=Internacional Supermercado / Cariacica; preço local=1234"
+    },
+    {
+      "id": "VIS-01",
+      "cenario": "Abrir aplicativo nativo e conferir janela, cards e catálogo",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-02",
+      "cenario": "Abrir seletor de setores em tema claro e escuro; selecionar Padaria",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-03",
+      "cenario": "Pesquisar por SKU, nome e EAN; alternar filtro Reposição",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-04",
+      "cenario": "Selecionar produto; conferir foto; abrir e cancelar seletor de imagem",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-05",
+      "cenario": "Cadastrar produto de teste; incluir 12 unidades; retirar 2",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-06",
+      "cenario": "Tentar saída de 11 unidades; verificar aviso, saldo 10 e histórico",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-07",
+      "cenario": "Salvar preço R$ 12,99; reiniciar e confirmar persistência",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-08",
+      "cenario": "Consultar EAN conhecido; confirmar spinner, responsividade e status API/cache/sem dados",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-09",
+      "cenario": "Cadastro: seletores, contraste, marca/embalagem novas e erro mantém formulário",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    },
+    {
+      "id": "VIS-10",
+      "cenario": "Cadastro com filtro ativo mostra novo SKU e histórico vazio na janela",
+      "status": "PENDENTE VISUAL",
+      "evidencia": "",
+      "resultado": "Requer sessão GTK gráfica; roteiro em ROTEIRO_VISUAL.md."
+    }
+  ]
+}

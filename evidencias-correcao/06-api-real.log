@@ -1,0 +1,7 @@
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -u testes/test_live.py
+OK
+OK: preço de venda salvo.
+API: observação válida registrada; preço local preservado.
+PASS|LIVE-01|API real; EAN=7896791904336; centavos=1049; data=2026-12-21; local=Internacional Supermercado / Cariacica; preço local=1234
+
+exit=0 tempo=2.756s
