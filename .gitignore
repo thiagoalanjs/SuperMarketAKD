@@ -1,0 +1,5 @@
+/SuperMarketAKD
+/supermarket-worker
+/native/*.so
+/dados/estoque.db*
+/dados/imagens/local-*.jpg

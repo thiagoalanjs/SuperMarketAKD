@@ -1,0 +1,79 @@
+CALL_LIB AKDB;
+CALL_LIB AKJSON;
+CALL_LIB AKTIME;
+CALL_LIB AKSTR;
+IMPORT_LIB "../lib/estoque.akdl";
+IMPORT_LIB "../lib/precos.akdl";
+
+Int Fcc_SALDO(Database $VR_D, Str $VR_S) ::
+    DbResult $VR_R=Fcc_DBQUERY($VR_D,"SELECT estoque FROM produtos WHERE sku=?",Fcc_P1($VR_S));
+    ret Fcc_DBINT($VR_R,0,0);
+::EFcc
+
+Json Fcc_OBS(Str $VR_EAN, Str $VR_CUR, Double $VR_C, Str $VR_DATA, Str $VR_PAIS) ::
+    Json $VR_I=Fcc_JSONOBJECT();
+    Json $VR_L=Fcc_JSONOBJECT();
+    Fcc_JSONSET($VR_L,"osm_address_country_code",Fcc_JSONFROMSTR($VR_PAIS));
+    Fcc_JSONSET($VR_L,"osm_address_city",Fcc_JSONFROMSTR("Cidade de teste"));
+    Fcc_JSONSET($VR_L,"osm_name",Fcc_JSONFROMSTR("Loja de teste"));
+    Fcc_JSONSET($VR_I,"location",$VR_L);
+    Fcc_JSONSET($VR_I,"type",Fcc_JSONFROMSTR("PRODUCT"));
+    Fcc_JSONSET($VR_I,"product_code",Fcc_JSONFROMSTR($VR_EAN));
+    Fcc_JSONSET($VR_I,"currency",Fcc_JSONFROMSTR($VR_CUR));
+    Fcc_JSONSET($VR_I,"price",Fcc_JSONFROMDOUBLE($VR_C));
+    Fcc_JSONSET($VR_I,"date",Fcc_JSONFROMSTR($VR_DATA));
+    Json $VR_A=Fcc_JSONARRAY();
+    Fcc_JSONPUSH($VR_A,$VR_I);
+    Json $VR_D=Fcc_JSONOBJECT();
+    Fcc_JSONSET($VR_D,"items",$VR_A);
+    ret $VR_D;
+::EFcc
+
+Int Fcc_MAIN() ::
+    Database $VR_D=Fcc_DBOPEN("sqlite",":memory:",3000);
+    ASSERT $VR_D!=NULL;
+    ASSERT Fcc_SCHEMA($VR_D);
+    ASSERT Fcc_CADASTRAR($VR_D,"T-1","7896791904336","Pão d'água","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    ASSERT !Fcc_CADASTRAR($VR_D,"T-2","7896791904336","Duplicado","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    ASSERT !Fcc_CADASTRAR($VR_D,"T-1","","Duplicado","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    ASSERT !Fcc_CADASTRAR($VR_D,"T-3","abc","Produto","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    ASSERT !Fcc_CADASTRAR($VR_D,"T-3","","Produto\tinválido","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    ASSERT !Fcc_CADASTRAR($VR_D,"T-3","","Produto","Padaria","Marca","Unidade","../imagem.jpg","Ilustração","");
+    ASSERT Fcc_MOVIMENTO($VR_D,"T-1",10,"Entrada");
+    ASSERT Fcc_MOVIMENTO($VR_D,"T-1",-4,"Venda");
+    ASSERT Fcc_SALDO($VR_D,"T-1")==6;
+    ASSERT !Fcc_MOVIMENTO($VR_D,"T-1",-7,"Excesso");
+    ASSERT !Fcc_MOVIMENTO($VR_D,"T-1",0,"Zero");
+    ASSERT !Fcc_MOVIMENTO($VR_D,"T-1",1000001,"Excesso");
+    ASSERT !Fcc_MOVIMENTO($VR_D,"AUSENTE",1,"Entrada");
+    ASSERT Fcc_SALDO($VR_D,"T-1")==6;
+    DbResult $VR_M=Fcc_DBQUERY($VR_D,"SELECT count(*) FROM movimentos",Fcc_JSONARRAY());
+    ASSERT Fcc_DBINT($VR_M,0,0)==2;
+    ASSERT Fcc_PRECO($VR_D,"T-1",1299);
+    ASSERT !Fcc_PRECO($VR_D,"T-1",-1);
+    ASSERT !Fcc_PRECO($VR_D,"T-1",100000001);
+    ASSERT !Fcc_PRECO($VR_D,"AUSENTE",100);
+    Json $VR_VALID=Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2026-12-21","BR"),"7896791904336");
+    ASSERT $VR_VALID!=NULL;
+    ASSERT Fcc_JSONINT(Fcc_JSONAT($VR_VALID,0))==1049;
+    ASSERT Fcc_OBSERVACAO(Fcc_OBS("7896791904336","USD",10.49,"2026-12-21","BR"),"7896791904336")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2026-12-21","US"),"7896791904336")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",-1.0,"2026-12-21","BR"),"7896791904336")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",2.999,"2026-12-21","BR"),"7896791904336")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",1000001.0,"2026-12-21","BR"),"7896791904336")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2026-02-30","BR"),"7896791904336")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2099-01-01","BR"),"7896791904336")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2026-12-21","BR"),"7896791904337")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_JSONPARSE("{\"items\":{}}"),"7896791904336")==NULL;
+    ASSERT Fcc_OBSERVACAO(Fcc_JSONARRAY(),"7896791904336")==NULL;
+    ASSERT Fcc_GRAVARREF($VR_D,"T-1","7896791904336",$VR_VALID);
+    DbResult $VR_P=Fcc_DBQUERY($VR_D,"SELECT preco FROM produtos WHERE sku=?",Fcc_P1("T-1"));
+    ASSERT Fcc_DBINT($VR_P,0,0)==1299;
+    ASSERT Fcc_ASSOCIAR($VR_D,"T-1","7896791904337");
+    ASSERT !Fcc_GRAVARREF($VR_D,"T-1","7896791904336",$VR_VALID);
+    DbResult $VR_Q=Fcc_DBQUERY($VR_D,"SELECT count(*) FROM referencia",Fcc_JSONARRAY());
+    ASSERT Fcc_DBINT($VR_Q,0,0)==0;
+    Fcc_DBCLOSE($VR_D);
+    Psh >> "38 verificações de domínio, persistência e preço externo aprovadas." \L;
+    ret 0;
+::EFcc

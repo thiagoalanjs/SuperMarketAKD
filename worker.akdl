@@ -1,0 +1,164 @@
+CALL_LIB AKREGEX;
+CALL_LIB AKDB;
+CALL_LIB AKSYS;
+CALL_LIB AKJSON;
+CALL_LIB AKTIME;
+CALL_LIB AKCONVERT;
+CALL_LIB AKSTR;
+IMPORT_LIB "lib/estoque.akdl";
+IMPORT_LIB "lib/precos.akdl";
+
+Int Fcc_ERRO(Str $VR_M) ::
+    Psh >> "ERRO: " >> $VR_M \L;
+    ret 1;
+::EFcc
+
+Int Fcc_LISTAR(Database $VR_DB) ::
+    DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT p.sku,ean,nome,categoria,marca,embalagem,imagem,credito,estoque,preco,minimo,coalesce(r.centavos,0),coalesce(r.data,''),coalesce(r.local,''),coalesce(r.consultado,0) FROM produtos p LEFT JOIN referencia r ON r.sku=p.sku ORDER BY categoria,nome",Fcc_JSONARRAY());
+    IF $VR_R==NULL ::
+        ret Fcc_ERRO("Não foi possível listar o estoque.");
+    ::EIF
+    Psh >> "AKDSTORE1" \L;
+    Int $VR_I;
+    Int $VR_J;
+    FOR $VR_I=0;$VR_I<Fcc_DBROWS($VR_R);$VR_I++ ::
+        FOR $VR_J=0;$VR_J<Fcc_DBCOLS($VR_R);$VR_J++ ::
+            IF $VR_J>0 ::
+                Psh >> "\t";
+            ::EIF
+            Psh >> Fcc_DBTEXT($VR_R,$VR_I,$VR_J);
+        ::EFOR
+        Psh >> "" \L;
+    ::EFOR
+    ret 0;
+::EFcc
+
+Int Fcc_HISTORICO(Database $VR_DB, Str $VR_SKU) ::
+    IF !Fcc_SKU($VR_SKU) ::
+        ret Fcc_ERRO("SKU inválido.");
+    ::EIF
+    DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT delta,motivo,quando FROM movimentos WHERE sku=? ORDER BY id DESC LIMIT 100",Fcc_P1($VR_SKU));
+    IF $VR_R==NULL ::
+        ret Fcc_ERRO("Não foi possível consultar o histórico.");
+    ::EIF
+    Psh >> "AKDHIST1" \L;
+    Int $VR_I;
+    FOR $VR_I=0;$VR_I<Fcc_DBROWS($VR_R);$VR_I++ ::
+        Psh >> Fcc_DBINT($VR_R,$VR_I,0) >> "\t" >> Fcc_TIMEFORMAT(Fcc_DBINT($VR_R,$VR_I,2),"%d/%m/%Y %H:%M:%S",FALSE) >> "\t" >> Fcc_DBTEXT($VR_R,$VR_I,1) \L;
+    ::EFOR
+    ret 0;
+::EFcc
+
+Int Fcc_REFERENCIA(Database $VR_DB, Str $VR_SKU) ::
+    IF !Fcc_SKU($VR_SKU) ::
+        ret Fcc_ERRO("SKU inválido.");
+    ::EIF
+    DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT ean FROM produtos WHERE sku=?",Fcc_P1($VR_SKU));
+    IF $VR_R==NULL ::
+        ret Fcc_ERRO("Falha ao localizar produto.");
+    ::EIF
+    IF Fcc_DBROWS($VR_R)!=1 ::
+        ret Fcc_ERRO("Produto inexistente.");
+    ::EIF
+    Str $VR_EAN=Fcc_DBTEXT($VR_R,0,0);
+    IF !Fcc_EAN($VR_EAN) ::
+        ret Fcc_ERRO("Associe o código de barras real antes da consulta.");
+    ::EIF
+    Json $VR_A=Fcc_CONSULTA($VR_EAN);
+    Json $VR_O=Fcc_JSONGET($VR_A,"obs");
+    Str $VR_M=Fcc_CAMPO($VR_A,"status");
+    IF $VR_O!=NULL ::
+        IF Fcc_GRAVARREF($VR_DB,$VR_SKU,$VR_EAN,$VR_O) ::
+            Psh >> "API: observação válida registrada; preço local preservado." \L;
+            ret 0;
+        ::EIF
+        ret Fcc_ERRO("Não foi possível gravar a referência.");
+    ::EIF
+    DbResult $VR_C=Fcc_DBQUERY($VR_DB,"SELECT centavos FROM referencia WHERE sku=?",Fcc_P1($VR_SKU));
+    IF $VR_C!=NULL ::
+        IF Fcc_DBROWS($VR_C)==1 ::
+            Psh >> "CACHE: " >> $VR_M >> "; referência anterior preservada." \L;
+            ret 0;
+        ::EIF
+    ::EIF
+    Psh >> "SEM DADOS: " >> $VR_M >> "." \L;
+    ret 0;
+::EFcc
+
+Int Fcc_OPERAR(Database $VR_DB, Str $VR_CMD) ::
+    IF $VR_CMD=="init" && Fcc_ARGCOUNT()==1 ::
+        IF Fcc_SEED($VR_DB) ::
+            Psh >> "OK" \L; ret 0;
+        ::EIF
+        ret Fcc_ERRO("Falha na importação do catálogo.");
+    ::EIF
+    IF $VR_CMD=="list" && Fcc_ARGCOUNT()==1 ::
+        ret Fcc_LISTAR($VR_DB);
+    ::EIF
+    IF $VR_CMD=="history" && Fcc_ARGCOUNT()==2 ::
+        ret Fcc_HISTORICO($VR_DB,Fcc_ARG(1));
+    ::EIF
+    IF $VR_CMD=="ref" && Fcc_ARGCOUNT()==2 ::
+        ret Fcc_REFERENCIA($VR_DB,Fcc_ARG(1));
+    ::EIF
+    IF $VR_CMD=="move" && Fcc_ARGCOUNT()==5 ::
+        IF !Fcc_INTEIRO(Fcc_ARG(3)) ::
+            ret Fcc_ERRO("Quantidade inválida.");
+        ::EIF
+        Int $VR_N=Fcc_PARSEINT(Fcc_ARG(3),10);
+        IF Fcc_ARG(2)=="out" ::
+            $VR_N=-$VR_N;
+        ELSE ::
+            IF Fcc_ARG(2)!="in" ::
+                ret Fcc_ERRO("Movimentação inválida.");
+            ::EIF
+        ::EIF
+        IF Fcc_MOVIMENTO($VR_DB,Fcc_ARG(1),$VR_N,Fcc_ARG(4)) ::
+            Psh >> "OK: movimentação registrada." \L; ret 0;
+        ::EIF
+        ret Fcc_ERRO("Saldo insuficiente, produto inexistente ou quantidade fora do limite.");
+    ::EIF
+    IF $VR_CMD=="price" && Fcc_ARGCOUNT()==3 ::
+        IF Fcc_REGEXMATCH("[0-9]{1,9}",Fcc_ARG(2)) ::
+            IF Fcc_PRECO($VR_DB,Fcc_ARG(1),Fcc_PARSEINT(Fcc_ARG(2),10)) ::
+                Psh >> "OK: preço de venda salvo." \L; ret 0;
+            ::EIF
+        ::EIF
+        ret Fcc_ERRO("Preço inválido ou produto não localizado.");
+    ::EIF
+    IF $VR_CMD=="ean" && Fcc_ARGCOUNT()==3 ::
+        IF Fcc_ASSOCIAR($VR_DB,Fcc_ARG(1),Fcc_ARG(2)) ::
+            Psh >> "OK: código de barras associado." \L; ret 0;
+        ::EIF
+        ret Fcc_ERRO("Código inválido ou já cadastrado.");
+    ::EIF
+    IF $VR_CMD=="photo" && Fcc_ARGCOUNT()==3 ::
+        IF Fcc_FOTOLOCAL($VR_DB,Fcc_ARG(1),Fcc_ARG(2)) ::
+            Psh >> "OK: foto local atualizada." \L; ret 0;
+        ::EIF
+        ret Fcc_ERRO("Imagem ou produto inválido.");
+    ::EIF
+    IF $VR_CMD=="add" && Fcc_ARGCOUNT()==7 ::
+        IF Fcc_CADASTRAR($VR_DB,Fcc_ARG(1),Fcc_ARG(2),Fcc_ARG(3),Fcc_ARG(4),Fcc_ARG(5),Fcc_ARG(6),"placeholder.jpg","Ilustração original","") ::
+            Psh >> "OK: produto cadastrado." \L; ret 0;
+        ::EIF
+        ret Fcc_ERRO("Campos inválidos, SKU ou código de barras duplicado.");
+    ::EIF
+    ret Fcc_ERRO("Comando inválido.");
+::EFcc
+
+Int Fcc_MAIN() ::
+    IF Fcc_ARGCOUNT()<1 ::
+        ret Fcc_ERRO("Informe um comando.");
+    ::EIF
+    Database $VR_DB=Fcc_DBOPEN("sqlite","dados/estoque.db",3000);
+    IF $VR_DB==NULL ::
+        ret Fcc_ERRO("Não foi possível abrir o banco local.");
+    ::EIF
+    IF !Fcc_SCHEMA($VR_DB) ::
+        Fcc_DBCLOSE($VR_DB); ret Fcc_ERRO("Falha no schema SQLite.");
+    ::EIF
+    Int $VR_RESULT=Fcc_OPERAR($VR_DB,Fcc_ARG(0));
+    Fcc_DBCLOSE($VR_DB);
+    ret $VR_RESULT;
+::EFcc

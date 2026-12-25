@@ -1,0 +1,124 @@
+CALL_LIB AKNET;
+CALL_LIB AKJSON;
+CALL_LIB AKSTR;
+CALL_LIB AKTIME;
+CALL_LIB AKCONVERT;
+CALL_LIB AKREGEX;
+CALL_LIB AKMATH;
+CALL_LIB AKDB;
+IMPORT_LIB "estoque.akdl";
+
+LIB PRECOS ::
+    Str Fcc_CAMPO(Json $VR_OBJ, Str $VR_K) ::
+        IF $VR_OBJ==NULL || Fcc_JSONTYPE($VR_OBJ)!="object" ::
+            ret "";
+        ::EIF
+        Json $VR_V=Fcc_JSONGET($VR_OBJ,$VR_K);
+        IF $VR_V==NULL || Fcc_JSONTYPE($VR_V)!="string" ::
+            ret "";
+        ::EIF
+        ret Fcc_JSONTEXT($VR_V);
+    ::EFcc
+
+    // Returns only a validated observation that matches the requested item and Brazil.
+    Json Fcc_OBSERVACAO(Json $VR_DOC, Str $VR_EAN) ::
+        IF $VR_DOC==NULL || Fcc_JSONTYPE($VR_DOC)!="object" || !Fcc_EAN($VR_EAN) ::
+            ret NULL;
+        ::EIF
+        Json $VR_ITEMS=Fcc_JSONGET($VR_DOC,"items");
+        IF $VR_ITEMS==NULL || Fcc_JSONTYPE($VR_ITEMS)!="array" || Fcc_JSONLEN($VR_ITEMS)>10 ::
+            ret NULL;
+        ::EIF
+        Int $VR_I;
+        FOR $VR_I=0; $VR_I<Fcc_JSONLEN($VR_ITEMS); $VR_I++ ::
+            Json $VR_ITEM=Fcc_JSONAT($VR_ITEMS,$VR_I);
+            IF Fcc_CAMPO($VR_ITEM,"product_code") == $VR_EAN && Fcc_CAMPO($VR_ITEM,"currency")=="BRL" && Fcc_CAMPO($VR_ITEM,"type")=="PRODUCT" ::
+                Json $VR_LOCAL=Fcc_JSONGET($VR_ITEM,"location");
+                Str $VR_DATA=Fcc_CAMPO($VR_ITEM,"date");
+                Json $VR_VALOR=Fcc_JSONGET($VR_ITEM,"price");
+                Str $VR_UNIT=Fcc_CAMPO($VR_ITEM,"price_per");
+                Str $VR_CIDADE=Fcc_CAMPO($VR_LOCAL,"osm_address_city");
+                Str $VR_LOJA=Fcc_CAMPO($VR_LOCAL,"osm_name");
+                IF ($VR_UNIT=="" || $VR_UNIT=="UNIT") && Fcc_CAMPO($VR_LOCAL,"osm_address_country_code")=="BR" && Fcc_REGEXMATCH("[0-9]{4}-[0-9]{2}-[0-9]{2}",$VR_DATA) && Fcc_TIMEVALID($VR_DATA,"%Y-%m-%d") && Fcc_STRCMP($VR_DATA,Fcc_TIMEFORMAT(Fcc_NOW(),"%Y-%m-%d",TRUE))<=0 && $VR_VALOR!=NULL ::
+                    IF Fcc_JSONTYPE($VR_VALOR)=="int" || Fcc_JSONTYPE($VR_VALOR)=="double" ::
+                        Double $VR_V=Fcc_JSONDOUBLE($VR_VALOR);
+                        IF $VR_V>0.0 && $VR_V<=1000000.0 ::
+                            Int $VR_C=Fcc_ROUNDINT($VR_V*100.0);
+                            IF $VR_C>0 && Fcc_ABS($VR_V*100.0-$VR_C)<0.00001 ::
+                                Str $VR_L=Fcc_TRIM($VR_LOJA+" / "+$VR_CIDADE);
+                                IF !Fcc_TEXTO($VR_L,150) ::
+                                    $VR_L="Local não informado";
+                                ::EIF
+                                Json $VR_O=Fcc_JSONARRAY();
+                                Fcc_JSONPUSH($VR_O,Fcc_JSONFROMINT($VR_C));
+                                Fcc_JSONPUSH($VR_O,Fcc_JSONFROMSTR($VR_DATA));
+                                Fcc_JSONPUSH($VR_O,Fcc_JSONFROMSTR($VR_L));
+                                ret $VR_O;
+                            ::EIF
+                        ::EIF
+                    ::EIF
+                ::EIF
+            ::EIF
+        ::EFOR
+        ret NULL;
+    ::EFcc
+
+    Json Fcc_RESPOSTA(Str $VR_STATUS, Json $VR_DADO) ::
+        Json $VR_R=Fcc_JSONOBJECT();
+        Fcc_JSONSET($VR_R,"status",Fcc_JSONFROMSTR($VR_STATUS));
+        IF $VR_DADO!=NULL ::
+            Fcc_JSONSET($VR_R,"obs",$VR_DADO);
+        ::EIF
+        ret $VR_R;
+    ::EFcc
+
+    Json Fcc_CONSULTA(Str $VR_EAN) ::
+        IF !Fcc_EAN($VR_EAN) ::
+            ret Fcc_RESPOSTA("Código de barras inválido",NULL);
+        ::EIF
+        Fcc_HTTPREDIRECTS(0);
+        Fcc_HTTPLIMIT(524288);
+        Json $VR_HEADERS=Fcc_JSONOBJECT();
+        Fcc_JSONSET($VR_HEADERS,"User-Agent",Fcc_JSONFROMSTR("SuperMarketAKD/0.1 (academic stock demo)"));
+        Fcc_JSONSET($VR_HEADERS,"Accept",Fcc_JSONFROMSTR("application/json"));
+        HttpResponse $VR_R=Fcc_HTTPREQUEST("GET","https://prices.openfoodfacts.org/api/v1/prices?product_code="+$VR_EAN+"&currency=BRL&location__osm_address_country_code=BR&type=PRODUCT&order_by=-date&size=10",$VR_HEADERS,"",8000);
+        IF $VR_R==NULL ::
+            ret Fcc_RESPOSTA("Sem conexão, timeout ou resposta acima do limite",NULL);
+        ::EIF
+        IF Fcc_HTTPSTATUS($VR_R)==429 ::
+            ret Fcc_RESPOSTA("Limite de consultas da API atingido; tente mais tarde",NULL);
+        ::EIF
+        IF Fcc_HTTPSTATUS($VR_R)!=200 ::
+            ret Fcc_RESPOSTA("API retornou HTTP "+Str(Fcc_HTTPSTATUS($VR_R)),NULL);
+        ::EIF
+        IF Fcc_HTTPSIZE($VR_R)>524288 || !Fcc_STARTSWITH(Fcc_LOWER(Fcc_HTTPHEADER($VR_R,"Content-Type")),"application/json") ::
+            ret Fcc_RESPOSTA("Tipo ou tamanho de resposta inválido",NULL);
+        ::EIF
+        Json $VR_DOC=Fcc_HTTPJSON($VR_R);
+        IF $VR_DOC==NULL ::
+            ret Fcc_RESPOSTA("JSON inválido",NULL);
+        ::EIF
+        Json $VR_O=Fcc_OBSERVACAO($VR_DOC,$VR_EAN);
+        IF $VR_O==NULL ::
+            ret Fcc_RESPOSTA("Nenhuma observação brasileira válida para este código",NULL);
+        ::EIF
+        ret Fcc_RESPOSTA("OK",$VR_O);
+    ::EFcc
+
+    Bool Fcc_GRAVARREF(Database $VR_DB, Str $VR_SKU, Str $VR_EAN, Json $VR_O) ::
+        IF $VR_O==NULL || !Fcc_SKU($VR_SKU) || !Fcc_EAN($VR_EAN) ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_JSONTYPE($VR_O)!="array" || Fcc_JSONLEN($VR_O)!=3 ::
+            ret FALSE;
+        ::EIF
+        Json $VR_P=Fcc_P1($VR_SKU);
+        Fcc_JSONPUSH($VR_P,Fcc_JSONAT($VR_O,0));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONAT($VR_O,1));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONAT($VR_O,2));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT(Fcc_NOW()));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_SKU));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_EAN));
+        ret Fcc_DBEXEC($VR_DB,"INSERT INTO referencia(sku,centavos,data,local,consultado) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM produtos WHERE sku=? AND ean=?) ON CONFLICT(sku) DO UPDATE SET centavos=excluded.centavos,data=excluded.data,local=excluded.local,consultado=excluded.consultado",$VR_P)==1;
+    ::EFcc
+::ELIB

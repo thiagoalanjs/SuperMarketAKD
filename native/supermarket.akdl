@@ -1,0 +1,5 @@
+IMPORT_LIB "libsupermarket.so";
+LIB SUPERMARKETUI ::
+    Int Fcc_GUIOPEN() = "gui_open";
+    Int Fcc_GUIRUN() = "gui_run";
+::ELIB

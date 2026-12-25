@@ -1,0 +1,156 @@
+CALL_LIB AKDB;
+CALL_LIB AKJSON;
+CALL_LIB AKCSV;
+CALL_LIB AKREGEX;
+CALL_LIB AKSTR;
+CALL_LIB AKCONVERT;
+CALL_LIB AKTIME;
+
+LIB ESTOQUE ::
+    Bool Fcc_SKU(Str $VR_S) ::
+        ret Fcc_REGEXMATCH("[A-Z0-9-]{1,24}", $VR_S);
+    ::EFcc
+
+    Bool Fcc_EAN(Str $VR_S) ::
+        ret Fcc_REGEXMATCH("[0-9]{8,14}", $VR_S);
+    ::EFcc
+
+    Bool Fcc_TEXTO(Str $VR_S, Int $VR_N) ::
+        IF !Fcc_STRVALID($VR_S) ::
+            ret FALSE;
+        ::EIF
+        ret Fcc_STRLEN(Fcc_TRIM($VR_S)) > 0 && Fcc_STRLEN($VR_S) <= $VR_N && !Fcc_REGEXTEST("[[:cntrl:]]", $VR_S);
+    ::EFcc
+
+    Bool Fcc_INTEIRO(Str $VR_S) ::
+        ret Fcc_REGEXMATCH("[0-9]{1,8}", $VR_S);
+    ::EFcc
+
+    Json Fcc_P1(Str $VR_S) ::
+        Json $VR_P = Fcc_JSONARRAY();
+        Fcc_JSONPUSH($VR_P, Fcc_JSONFROMSTR($VR_S));
+        ret $VR_P;
+    ::EFcc
+
+    Bool Fcc_SCHEMA(Database $VR_DB) ::
+        IF Fcc_DBEXEC($VR_DB, "PRAGMA foreign_keys=ON", Fcc_JSONARRAY()) < 0 ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBEXEC($VR_DB, "CREATE TABLE IF NOT EXISTS produtos(sku TEXT PRIMARY KEY,ean TEXT NOT NULL DEFAULT '',nome TEXT NOT NULL,categoria TEXT NOT NULL,marca TEXT NOT NULL,embalagem TEXT NOT NULL,imagem TEXT NOT NULL,credito TEXT NOT NULL,fonte TEXT NOT NULL,estoque INTEGER NOT NULL DEFAULT 0 CHECK(typeof(estoque)='integer' AND estoque BETWEEN 0 AND 1000000),preco INTEGER NOT NULL DEFAULT 0 CHECK(typeof(preco)='integer' AND preco BETWEEN 0 AND 100000000),minimo INTEGER NOT NULL DEFAULT 5 CHECK(minimo BETWEEN 0 AND 1000000))", Fcc_JSONARRAY()) < 0 ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBEXEC($VR_DB, "CREATE UNIQUE INDEX IF NOT EXISTS ean_unico ON produtos(ean) WHERE ean<>''", Fcc_JSONARRAY()) < 0 ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBEXEC($VR_DB, "CREATE TABLE IF NOT EXISTS movimentos(id INTEGER PRIMARY KEY,sku TEXT NOT NULL REFERENCES produtos(sku),delta INTEGER NOT NULL CHECK(typeof(delta)='integer' AND delta BETWEEN -1000000 AND 1000000 AND delta<>0),motivo TEXT NOT NULL CHECK(length(motivo) BETWEEN 1 AND 100),quando INTEGER NOT NULL)", Fcc_JSONARRAY()) < 0 ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBEXEC($VR_DB, "CREATE TRIGGER IF NOT EXISTS movimento_atomico BEFORE INSERT ON movimentos BEGIN SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM produtos WHERE sku=NEW.sku AND estoque+NEW.delta BETWEEN 0 AND 1000000) THEN RAISE(ABORT,'estoque invalido') END; UPDATE produtos SET estoque=estoque+NEW.delta WHERE sku=NEW.sku; END", Fcc_JSONARRAY()) < 0 ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBEXEC($VR_DB, "CREATE TABLE IF NOT EXISTS referencia(sku TEXT PRIMARY KEY REFERENCES produtos(sku),centavos INTEGER NOT NULL CHECK(centavos BETWEEN 1 AND 100000000),data TEXT NOT NULL,local TEXT NOT NULL,consultado INTEGER NOT NULL)", Fcc_JSONARRAY()) < 0 ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBEXEC($VR_DB, "CREATE TABLE IF NOT EXISTS meta(chave TEXT PRIMARY KEY)", Fcc_JSONARRAY()) < 0 ::
+            ret FALSE;
+        ::EIF
+        ret TRUE;
+    ::EFcc
+
+    Bool Fcc_CADASTRAR(Database $VR_DB, Str $VR_SKU, Str $VR_EAN, Str $VR_NOME, Str $VR_CAT, Str $VR_MARCA, Str $VR_EMB, Str $VR_IMAGE, Str $VR_CRED, Str $VR_FONTE) ::
+        IF !Fcc_SKU($VR_SKU) || ($VR_EAN != "" && !Fcc_EAN($VR_EAN)) || !Fcc_TEXTO($VR_NOME,120) || !Fcc_TEXTO($VR_CAT,60) || !Fcc_TEXTO($VR_MARCA,100) || !Fcc_TEXTO($VR_EMB,60) ::
+            ret FALSE;
+        ::EIF
+        IF !Fcc_REGEXMATCH("[A-Za-z0-9-]{1,48}[.]jpg", $VR_IMAGE) || !Fcc_TEXTO($VR_CRED,80) ::
+            ret FALSE;
+        ::EIF
+        IF $VR_FONTE != "" && (!Fcc_TEXTO($VR_FONTE,250) || !Fcc_STARTSWITH($VR_FONTE,"https://images.openfoodfacts.org/images/products/")) ::
+            ret FALSE;
+        ::EIF
+        Json $VR_P=Fcc_P1($VR_SKU);
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_EAN));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR(Fcc_TRIM($VR_NOME)));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR(Fcc_TRIM($VR_CAT)));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_MARCA));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_EMB));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_IMAGE));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_CRED));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_FONTE));
+        ret Fcc_DBEXEC($VR_DB,"INSERT INTO produtos(sku,ean,nome,categoria,marca,embalagem,imagem,credito,fonte) VALUES(?,?,?,?,?,?,?,?,?)",$VR_P)==1;
+    ::EFcc
+
+    Bool Fcc_SEED(Database $VR_DB) ::
+        DbResult $VR_R=Fcc_DBQUERY($VR_DB,"SELECT chave FROM meta WHERE chave='catalogo-1'",Fcc_JSONARRAY());
+        IF $VR_R==NULL ::
+            ret FALSE;
+        ::EIF
+        IF Fcc_DBROWS($VR_R)==1 ::
+            ret TRUE;
+        ::EIF
+        Csv $VR_C=Fcc_CSVREAD("dados/catalogo.csv",",",TRUE);
+        IF $VR_C==NULL ::
+            ret FALSE;
+        ::EIF
+        IF !Fcc_DBBEGIN($VR_DB) ::
+            ret FALSE;
+        ::EIF
+        Int $VR_I;
+        FOR $VR_I=0; $VR_I<Fcc_CSVROWS($VR_C); $VR_I++ ::
+            IF !Fcc_CADASTRAR($VR_DB,Fcc_CSVCELL($VR_C,$VR_I,0),Fcc_CSVCELL($VR_C,$VR_I,1),Fcc_CSVCELL($VR_C,$VR_I,2),Fcc_CSVCELL($VR_C,$VR_I,3),Fcc_CSVCELL($VR_C,$VR_I,4),Fcc_CSVCELL($VR_C,$VR_I,5),Fcc_CSVCELL($VR_C,$VR_I,6),Fcc_CSVCELL($VR_C,$VR_I,7),Fcc_CSVCELL($VR_C,$VR_I,8)) ::
+                Fcc_DBROLLBACK($VR_DB);
+                ret FALSE;
+            ::EIF
+        ::EFOR
+        IF Fcc_DBEXEC($VR_DB,"INSERT INTO meta VALUES('catalogo-1')",Fcc_JSONARRAY())!=1 ::
+            Fcc_DBROLLBACK($VR_DB);
+            ret FALSE;
+        ::EIF
+        ret Fcc_DBCOMMIT($VR_DB);
+    ::EFcc
+
+    Bool Fcc_MOVIMENTO(Database $VR_DB, Str $VR_SKU, Int $VR_DELTA, Str $VR_MOTIVO) ::
+        IF !Fcc_SKU($VR_SKU) || $VR_DELTA==0 || $VR_DELTA < -1000000 || $VR_DELTA > 1000000 || !Fcc_TEXTO($VR_MOTIVO,100) ::
+            ret FALSE;
+        ::EIF
+        Json $VR_P=Fcc_P1($VR_SKU);
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT($VR_DELTA));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_MOTIVO));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT(Fcc_NOW()));
+        ret Fcc_DBEXEC($VR_DB,"INSERT INTO movimentos(sku,delta,motivo,quando) VALUES(?,?,?,?)",$VR_P)==1;
+    ::EFcc
+
+    Bool Fcc_PRECO(Database $VR_DB, Str $VR_SKU, Int $VR_CENT) ::
+        IF !Fcc_SKU($VR_SKU) || $VR_CENT < 0 || $VR_CENT > 100000000 ::
+            ret FALSE;
+        ::EIF
+        Json $VR_P=Fcc_JSONARRAY();
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMINT($VR_CENT));
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_SKU));
+        ret Fcc_DBEXEC($VR_DB,"UPDATE produtos SET preco=? WHERE sku=?",$VR_P)==1;
+    ::EFcc
+
+    Bool Fcc_FOTOLOCAL(Database $VR_DB, Str $VR_SKU, Str $VR_FILE) ::
+        IF !Fcc_SKU($VR_SKU) || !Fcc_REGEXMATCH("local-[a-f0-9-]{36}[.]jpg",$VR_FILE) ::
+            ret FALSE;
+        ::EIF
+        Json $VR_P=Fcc_P1($VR_FILE);
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_SKU));
+        ret Fcc_DBEXEC($VR_DB,"UPDATE produtos SET imagem=?,credito='Foto local',fonte='' WHERE sku=?",$VR_P)==1;
+    ::EFcc
+
+    Bool Fcc_ASSOCIAR(Database $VR_DB, Str $VR_SKU, Str $VR_EAN) ::
+        IF !Fcc_SKU($VR_SKU) || !Fcc_EAN($VR_EAN) ::
+            ret FALSE;
+        ::EIF
+        IF !Fcc_DBBEGIN($VR_DB) ::
+            ret FALSE;
+        ::EIF
+        Json $VR_P=Fcc_P1($VR_EAN);
+        Fcc_JSONPUSH($VR_P,Fcc_JSONFROMSTR($VR_SKU));
+        IF Fcc_DBEXEC($VR_DB,"UPDATE produtos SET ean=? WHERE sku=?",$VR_P)!=1 || Fcc_DBEXEC($VR_DB,"DELETE FROM referencia WHERE sku=?",Fcc_P1($VR_SKU))<0 ::
+            Fcc_DBROLLBACK($VR_DB);
+            ret FALSE;
+        ::EIF
+        ret Fcc_DBCOMMIT($VR_DB);
+    ::EFcc
+::ELIB

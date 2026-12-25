@@ -1,0 +1,290 @@
+sku,ean,nome,categoria,marca,embalagem,imagem,credito,fonte
+SKU-0001,,Arroz branco 5 kg,Mercearia,Genérico,unidade / embalagem,SKU-0001.jpg,ilustração original,
+SKU-0002,,Arroz integral 1 kg,Mercearia,Genérico,unidade / embalagem,SKU-0002.jpg,ilustração original,
+SKU-0003,,Feijão carioca 1 kg,Mercearia,Genérico,unidade / embalagem,SKU-0003.jpg,ilustração original,
+SKU-0004,,Feijão preto 1 kg,Mercearia,Genérico,unidade / embalagem,SKU-0004.jpg,ilustração original,
+SKU-0005,,Feijão fradinho 500 g,Mercearia,Genérico,unidade / embalagem,SKU-0005.jpg,ilustração original,
+SKU-0006,,Macarrão espaguete 500 g,Mercearia,Genérico,unidade / embalagem,SKU-0006.jpg,ilustração original,
+SKU-0007,,Macarrão parafuso 500 g,Mercearia,Genérico,unidade / embalagem,SKU-0007.jpg,ilustração original,
+SKU-0008,,Óleo de soja 900 ml,Mercearia,Genérico,unidade / embalagem,SKU-0008.jpg,ilustração original,
+SKU-0009,,Azeite de oliva 500 ml,Mercearia,Genérico,unidade / embalagem,SKU-0009.jpg,ilustração original,
+SKU-0010,,Açúcar refinado 1 kg,Mercearia,Genérico,unidade / embalagem,SKU-0010.jpg,ilustração original,
+SKU-0011,,Açúcar cristal 1 kg,Mercearia,Genérico,unidade / embalagem,SKU-0011.jpg,ilustração original,
+SKU-0012,,Sal refinado 1 kg,Mercearia,Genérico,unidade / embalagem,SKU-0012.jpg,ilustração original,
+SKU-0013,,Farinha de trigo 1 kg,Mercearia,Genérico,unidade / embalagem,SKU-0013.jpg,ilustração original,
+SKU-0014,,Farinha de mandioca 500 g,Mercearia,Genérico,unidade / embalagem,SKU-0014.jpg,ilustração original,
+SKU-0015,,Fubá 500 g,Mercearia,Genérico,unidade / embalagem,SKU-0015.jpg,ilustração original,
+SKU-0016,,Flocão de milho 500 g,Mercearia,Genérico,unidade / embalagem,SKU-0016.jpg,ilustração original,
+SKU-0017,,Amido de milho 200 g,Mercearia,Genérico,unidade / embalagem,SKU-0017.jpg,ilustração original,
+SKU-0018,,Aveia 200 g,Mercearia,Genérico,unidade / embalagem,SKU-0018.jpg,ilustração original,
+SKU-0019,,Farofa pronta 400 g,Mercearia,Genérico,unidade / embalagem,SKU-0019.jpg,ilustração original,
+SKU-0020,,Molho de tomate 300 g,Mercearia,Genérico,unidade / embalagem,SKU-0020.jpg,ilustração original,
+SKU-0021,,Extrato de tomate 340 g,Mercearia,Genérico,unidade / embalagem,SKU-0021.jpg,ilustração original,
+SKU-0022,,Milho verde lata 170 g,Mercearia,Genérico,unidade / embalagem,SKU-0022.jpg,ilustração original,
+SKU-0023,,Ervilha lata 170 g,Mercearia,Genérico,unidade / embalagem,SKU-0023.jpg,ilustração original,
+SKU-0024,,Sardinha lata 125 g,Mercearia,Genérico,unidade / embalagem,SKU-0024.jpg,ilustração original,
+SKU-0025,,Atum lata 170 g,Mercearia,Genérico,unidade / embalagem,SKU-0025.jpg,ilustração original,
+SKU-0026,,Maionese 500 g,Mercearia,Genérico,unidade / embalagem,SKU-0026.jpg,ilustração original,
+SKU-0027,,Ketchup 400 g,Mercearia,Genérico,unidade / embalagem,SKU-0027.jpg,ilustração original,
+SKU-0028,,Mostarda 200 g,Mercearia,Genérico,unidade / embalagem,SKU-0028.jpg,ilustração original,
+SKU-0029,,Vinagre 750 ml,Mercearia,Genérico,unidade / embalagem,SKU-0029.jpg,ilustração original,
+SKU-0030,,Caldo de legumes 60 g,Mercearia,Genérico,unidade / embalagem,SKU-0030.jpg,ilustração original,
+SKU-0031,,Pimenta-do-reino 50 g,Mercearia,Genérico,unidade / embalagem,SKU-0031.jpg,ilustração original,
+SKU-0032,,Orégano 10 g,Mercearia,Genérico,unidade / embalagem,SKU-0032.jpg,ilustração original,
+SKU-0033,,Fermento em pó 100 g,Mercearia,Genérico,unidade / embalagem,SKU-0033.jpg,ilustração original,
+SKU-0034,,Fermento biológico 10 g,Mercearia,Genérico,unidade / embalagem,SKU-0034.jpg,ilustração original,
+SKU-0035,,Gelatina 25 g,Mercearia,Genérico,unidade / embalagem,SKU-0035.jpg,ilustração original,
+SKU-0036,,Leite condensado 395 g,Mercearia,Genérico,unidade / embalagem,SKU-0036.jpg,ilustração original,
+SKU-0037,,Creme de leite 200 g,Mercearia,Genérico,unidade / embalagem,SKU-0037.jpg,ilustração original,
+SKU-0038,,Coco ralado 100 g,Mercearia,Genérico,unidade / embalagem,SKU-0038.jpg,ilustração original,
+SKU-0039,,Mel 250 g,Mercearia,Genérico,unidade / embalagem,SKU-0039.jpg,ilustração original,
+SKU-0040,,Granola 300 g,Mercearia,Genérico,unidade / embalagem,SKU-0040.jpg,ilustração original,
+SKU-0041,,Cereal matinal 300 g,Mercearia,Genérico,unidade / embalagem,SKU-0041.jpg,ilustração original,
+SKU-0042,,Café torrado e moído 500 g,Mercearia,Genérico,unidade / embalagem,SKU-0042.jpg,ilustração original,
+SKU-0043,,Café solúvel 100 g,Mercearia,Genérico,unidade / embalagem,SKU-0043.jpg,ilustração original,
+SKU-0044,,Chocolate em pó 200 g,Mercearia,Genérico,unidade / embalagem,SKU-0044.jpg,ilustração original,
+SKU-0045,,Pão francês (unidade),Padaria,Genérico,unidade / embalagem,SKU-0045.jpg,ilustração original,
+SKU-0046,,Pão de forma 500 g,Padaria,Genérico,unidade / embalagem,SKU-0046.jpg,ilustração original,
+SKU-0047,,Pão integral 400 g,Padaria,Genérico,unidade / embalagem,SKU-0047.jpg,ilustração original,
+SKU-0048,,Pão de hambúrguer 200 g,Padaria,Genérico,unidade / embalagem,SKU-0048.jpg,ilustração original,
+SKU-0049,,Pão de hot dog 200 g,Padaria,Genérico,unidade / embalagem,SKU-0049.jpg,ilustração original,
+SKU-0050,,Bolo simples 350 g,Padaria,Genérico,unidade / embalagem,SKU-0050.jpg,ilustração original,
+SKU-0051,,Torrada 160 g,Padaria,Genérico,unidade / embalagem,SKU-0051.jpg,ilustração original,
+SKU-0052,,Biscoito de polvilho 100 g,Padaria,Genérico,unidade / embalagem,SKU-0052.jpg,ilustração original,
+SKU-0053,,Pão de queijo 400 g,Padaria,Genérico,unidade / embalagem,SKU-0053.jpg,ilustração original,
+SKU-0054,,Banana prata 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0054.jpg,ilustração original,
+SKU-0055,,Maçã gala 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0055.jpg,ilustração original,
+SKU-0056,,Laranja pera 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0056.jpg,ilustração original,
+SKU-0057,,Limão 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0057.jpg,ilustração original,
+SKU-0058,,Mamão 1 unidade,Hortifruti,Genérico,unidade / embalagem,SKU-0058.jpg,ilustração original,
+SKU-0059,,Melancia 1 unidade,Hortifruti,Genérico,unidade / embalagem,SKU-0059.jpg,ilustração original,
+SKU-0060,,Abacaxi 1 unidade,Hortifruti,Genérico,unidade / embalagem,SKU-0060.jpg,ilustração original,
+SKU-0061,,Manga 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0061.jpg,ilustração original,
+SKU-0062,,Uva 500 g,Hortifruti,Genérico,unidade / embalagem,SKU-0062.jpg,ilustração original,
+SKU-0063,,Morango 250 g,Hortifruti,Genérico,unidade / embalagem,SKU-0063.jpg,ilustração original,
+SKU-0064,,Pera 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0064.jpg,ilustração original,
+SKU-0065,,Abacate 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0065.jpg,ilustração original,
+SKU-0066,,Cebola 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0066.jpg,ilustração original,
+SKU-0067,,Alho 200 g,Hortifruti,Genérico,unidade / embalagem,SKU-0067.jpg,ilustração original,
+SKU-0068,,Batata 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0068.jpg,ilustração original,
+SKU-0069,,Tomate 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0069.jpg,ilustração original,
+SKU-0070,,Cenoura 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0070.jpg,ilustração original,
+SKU-0071,,Beterraba 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0071.jpg,ilustração original,
+SKU-0072,,Pepino 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0072.jpg,ilustração original,
+SKU-0073,,Abobrinha 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0073.jpg,ilustração original,
+SKU-0074,,Pimentão 500 g,Hortifruti,Genérico,unidade / embalagem,SKU-0074.jpg,ilustração original,
+SKU-0075,,Alface 1 maço,Hortifruti,Genérico,unidade / embalagem,SKU-0075.jpg,ilustração original,
+SKU-0076,,Couve 1 maço,Hortifruti,Genérico,unidade / embalagem,SKU-0076.jpg,ilustração original,
+SKU-0077,,Cheiro-verde 1 maço,Hortifruti,Genérico,unidade / embalagem,SKU-0077.jpg,ilustração original,
+SKU-0078,,Brócolis 1 maço,Hortifruti,Genérico,unidade / embalagem,SKU-0078.jpg,ilustração original,
+SKU-0079,,Repolho 1 unidade,Hortifruti,Genérico,unidade / embalagem,SKU-0079.jpg,ilustração original,
+SKU-0080,,Mandioca 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0080.jpg,ilustração original,
+SKU-0081,,Batata-doce 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0081.jpg,ilustração original,
+SKU-0082,,Chuchu 1 kg,Hortifruti,Genérico,unidade / embalagem,SKU-0082.jpg,ilustração original,
+SKU-0083,,Ovos brancos dúzia,Hortifruti,Genérico,unidade / embalagem,SKU-0083.jpg,ilustração original,
+SKU-0084,,Leite integral UHT 1 L,Frios e laticínios,Genérico,unidade / embalagem,SKU-0084.jpg,ilustração original,
+SKU-0085,,Leite desnatado UHT 1 L,Frios e laticínios,Genérico,unidade / embalagem,SKU-0085.jpg,ilustração original,
+SKU-0086,,Leite sem lactose 1 L,Frios e laticínios,Genérico,unidade / embalagem,SKU-0086.jpg,ilustração original,
+SKU-0087,,Leite em pó 400 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0087.jpg,ilustração original,
+SKU-0088,,Iogurte natural 170 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0088.jpg,ilustração original,
+SKU-0089,,Iogurte de morango 170 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0089.jpg,ilustração original,
+SKU-0090,,Bebida láctea 540 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0090.jpg,ilustração original,
+SKU-0091,,Queijo muçarela 200 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0091.jpg,ilustração original,
+SKU-0092,,Queijo prato 200 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0092.jpg,ilustração original,
+SKU-0093,,Queijo minas 500 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0093.jpg,ilustração original,
+SKU-0094,,Requeijão 200 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0094.jpg,ilustração original,
+SKU-0095,,Manteiga com sal 200 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0095.jpg,ilustração original,
+SKU-0096,,Margarina 500 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0096.jpg,ilustração original,
+SKU-0097,,Presunto fatiado 200 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0097.jpg,ilustração original,
+SKU-0098,,Mortadela fatiada 200 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0098.jpg,ilustração original,
+SKU-0099,,Salame 100 g,Frios e laticínios,Genérico,unidade / embalagem,SKU-0099.jpg,ilustração original,
+SKU-0100,,Peito de frango 1 kg,Açougue e congelados,Genérico,unidade / embalagem,SKU-0100.jpg,ilustração original,
+SKU-0101,,Coxa e sobrecoxa 1 kg,Açougue e congelados,Genérico,unidade / embalagem,SKU-0101.jpg,ilustração original,
+SKU-0102,,Carne moída 500 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0102.jpg,ilustração original,
+SKU-0103,,Acém 1 kg,Açougue e congelados,Genérico,unidade / embalagem,SKU-0103.jpg,ilustração original,
+SKU-0104,,Patinho 1 kg,Açougue e congelados,Genérico,unidade / embalagem,SKU-0104.jpg,ilustração original,
+SKU-0105,,Contrafilé 1 kg,Açougue e congelados,Genérico,unidade / embalagem,SKU-0105.jpg,ilustração original,
+SKU-0106,,Bisteca suína 1 kg,Açougue e congelados,Genérico,unidade / embalagem,SKU-0106.jpg,ilustração original,
+SKU-0107,,Linguiça toscana 800 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0107.jpg,ilustração original,
+SKU-0108,,Salsicha 500 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0108.jpg,ilustração original,
+SKU-0109,,Bacon 200 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0109.jpg,ilustração original,
+SKU-0110,,Filé de tilápia 500 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0110.jpg,ilustração original,
+SKU-0111,,Hambúrguer congelado 360 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0111.jpg,ilustração original,
+SKU-0112,,Batata congelada 1 kg,Açougue e congelados,Genérico,unidade / embalagem,SKU-0112.jpg,ilustração original,
+SKU-0113,,Pizza congelada 460 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0113.jpg,ilustração original,
+SKU-0114,,Lasanha congelada 600 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0114.jpg,ilustração original,
+SKU-0115,,Nuggets 300 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0115.jpg,ilustração original,
+SKU-0116,,Legumes congelados 300 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0116.jpg,ilustração original,
+SKU-0117,,"Sorvete 1,5 L",Açougue e congelados,Genérico,unidade / embalagem,SKU-0117.jpg,ilustração original,
+SKU-0118,,Polpa de fruta 100 g,Açougue e congelados,Genérico,unidade / embalagem,SKU-0118.jpg,ilustração original,
+SKU-0119,,Água mineral sem gás 500 ml,Bebidas,Genérico,unidade / embalagem,SKU-0119.jpg,ilustração original,
+SKU-0120,,Água mineral com gás 500 ml,Bebidas,Genérico,unidade / embalagem,SKU-0120.jpg,ilustração original,
+SKU-0121,,"Água mineral 1,5 L",Bebidas,Genérico,unidade / embalagem,SKU-0121.jpg,ilustração original,
+SKU-0122,,Refrigerante cola 2 L,Bebidas,Genérico,unidade / embalagem,SKU-0122.jpg,ilustração original,
+SKU-0123,,Refrigerante guaraná 2 L,Bebidas,Genérico,unidade / embalagem,SKU-0123.jpg,ilustração original,
+SKU-0124,,Refrigerante laranja 2 L,Bebidas,Genérico,unidade / embalagem,SKU-0124.jpg,ilustração original,
+SKU-0125,,Refrigerante zero açúcar 2 L,Bebidas,Genérico,unidade / embalagem,SKU-0125.jpg,ilustração original,
+SKU-0126,,Suco de uva 1 L,Bebidas,Genérico,unidade / embalagem,SKU-0126.jpg,ilustração original,
+SKU-0127,,Suco de laranja 1 L,Bebidas,Genérico,unidade / embalagem,SKU-0127.jpg,ilustração original,
+SKU-0128,,Néctar de pêssego 1 L,Bebidas,Genérico,unidade / embalagem,SKU-0128.jpg,ilustração original,
+SKU-0129,,Chá mate 1 L,Bebidas,Genérico,unidade / embalagem,SKU-0129.jpg,ilustração original,
+SKU-0130,,Água de coco 1 L,Bebidas,Genérico,unidade / embalagem,SKU-0130.jpg,ilustração original,
+SKU-0131,,Isotônico 500 ml,Bebidas,Genérico,unidade / embalagem,SKU-0131.jpg,ilustração original,
+SKU-0132,,Energético 250 ml,Bebidas,Genérico,unidade / embalagem,SKU-0132.jpg,ilustração original,
+SKU-0133,,Cerveja lata 350 ml,Bebidas,Genérico,unidade / embalagem,SKU-0133.jpg,ilustração original,
+SKU-0134,,Vinho tinto 750 ml,Bebidas,Genérico,unidade / embalagem,SKU-0134.jpg,ilustração original,
+SKU-0135,,Biscoito cream cracker 300 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0135.jpg,ilustração original,
+SKU-0136,,Biscoito maisena 350 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0136.jpg,ilustração original,
+SKU-0137,,Biscoito recheado 120 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0137.jpg,ilustração original,
+SKU-0138,,Wafer 100 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0138.jpg,ilustração original,
+SKU-0139,,Chocolate ao leite 90 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0139.jpg,ilustração original,
+SKU-0140,,Chocolate meio amargo 80 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0140.jpg,ilustração original,
+SKU-0141,,Bombom caixa 250 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0141.jpg,ilustração original,
+SKU-0142,,Paçoca 150 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0142.jpg,ilustração original,
+SKU-0143,,Goiabada 300 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0143.jpg,ilustração original,
+SKU-0144,,Doce de leite 400 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0144.jpg,ilustração original,
+SKU-0145,,Balas 100 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0145.jpg,ilustração original,
+SKU-0146,,Chiclete 40 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0146.jpg,ilustração original,
+SKU-0147,,Batata chips 100 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0147.jpg,ilustração original,
+SKU-0148,,Salgadinho de milho 100 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0148.jpg,ilustração original,
+SKU-0149,,Amendoim 150 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0149.jpg,ilustração original,
+SKU-0150,,Pipoca para micro-ondas 100 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0150.jpg,ilustração original,
+SKU-0151,,Castanha de caju 100 g,Doces e snacks,Genérico,unidade / embalagem,SKU-0151.jpg,ilustração original,
+SKU-0152,,Detergente líquido 500 ml,Limpeza,Genérico,unidade / embalagem,SKU-0152.jpg,ilustração original,
+SKU-0153,,Sabão em pó 1 kg,Limpeza,Genérico,unidade / embalagem,SKU-0153.jpg,ilustração original,
+SKU-0154,,Sabão líquido 1 L,Limpeza,Genérico,unidade / embalagem,SKU-0154.jpg,ilustração original,
+SKU-0155,,Amaciante 2 L,Limpeza,Genérico,unidade / embalagem,SKU-0155.jpg,ilustração original,
+SKU-0156,,Água sanitária 1 L,Limpeza,Genérico,unidade / embalagem,SKU-0156.jpg,ilustração original,
+SKU-0157,,Desinfetante 1 L,Limpeza,Genérico,unidade / embalagem,SKU-0157.jpg,ilustração original,
+SKU-0158,,Multiuso 500 ml,Limpeza,Genérico,unidade / embalagem,SKU-0158.jpg,ilustração original,
+SKU-0159,,Limpador de banheiro 500 ml,Limpeza,Genérico,unidade / embalagem,SKU-0159.jpg,ilustração original,
+SKU-0160,,Limpa-vidros 500 ml,Limpeza,Genérico,unidade / embalagem,SKU-0160.jpg,ilustração original,
+SKU-0161,,Esponja dupla face 3 un,Limpeza,Genérico,unidade / embalagem,SKU-0161.jpg,ilustração original,
+SKU-0162,,Palha de aço pacote,Limpeza,Genérico,unidade / embalagem,SKU-0162.jpg,ilustração original,
+SKU-0163,,Saco de lixo 30 L,Limpeza,Genérico,unidade / embalagem,SKU-0163.jpg,ilustração original,
+SKU-0164,,Saco de lixo 50 L,Limpeza,Genérico,unidade / embalagem,SKU-0164.jpg,ilustração original,
+SKU-0165,,Sabão em barra 5 un,Limpeza,Genérico,unidade / embalagem,SKU-0165.jpg,ilustração original,
+SKU-0166,,Pano multiuso 5 un,Limpeza,Genérico,unidade / embalagem,SKU-0166.jpg,ilustração original,
+SKU-0167,,Álcool 70% 1 L,Limpeza,Genérico,unidade / embalagem,SKU-0167.jpg,ilustração original,
+SKU-0168,,Lustra-móveis 200 ml,Limpeza,Genérico,unidade / embalagem,SKU-0168.jpg,ilustração original,
+SKU-0169,,Sabonete 90 g,Higiene e beleza,Genérico,unidade / embalagem,SKU-0169.jpg,ilustração original,
+SKU-0170,,Shampoo 350 ml,Higiene e beleza,Genérico,unidade / embalagem,SKU-0170.jpg,ilustração original,
+SKU-0171,,Condicionador 350 ml,Higiene e beleza,Genérico,unidade / embalagem,SKU-0171.jpg,ilustração original,
+SKU-0172,,Pasta dental 90 g,Higiene e beleza,Genérico,unidade / embalagem,SKU-0172.jpg,ilustração original,
+SKU-0173,,Escova dental 1 un,Higiene e beleza,Genérico,unidade / embalagem,SKU-0173.jpg,ilustração original,
+SKU-0174,,Fio dental 50 m,Higiene e beleza,Genérico,unidade / embalagem,SKU-0174.jpg,ilustração original,
+SKU-0175,,Papel higiênico 4 rolos,Higiene e beleza,Genérico,unidade / embalagem,SKU-0175.jpg,ilustração original,
+SKU-0176,,Desodorante roll-on 50 ml,Higiene e beleza,Genérico,unidade / embalagem,SKU-0176.jpg,ilustração original,
+SKU-0177,,Desodorante aerosol 150 ml,Higiene e beleza,Genérico,unidade / embalagem,SKU-0177.jpg,ilustração original,
+SKU-0178,,Absorvente pacote,Higiene e beleza,Genérico,unidade / embalagem,SKU-0178.jpg,ilustração original,
+SKU-0179,,Algodão 50 g,Higiene e beleza,Genérico,unidade / embalagem,SKU-0179.jpg,ilustração original,
+SKU-0180,,Cotonetes 75 un,Higiene e beleza,Genérico,unidade / embalagem,SKU-0180.jpg,ilustração original,
+SKU-0181,,Creme hidratante 200 ml,Higiene e beleza,Genérico,unidade / embalagem,SKU-0181.jpg,ilustração original,
+SKU-0182,,Aparelho de barbear 2 un,Higiene e beleza,Genérico,unidade / embalagem,SKU-0182.jpg,ilustração original,
+SKU-0183,,Fralda infantil P pacote,Bebê,Genérico,unidade / embalagem,SKU-0183.jpg,ilustração original,
+SKU-0184,,Fralda infantil M pacote,Bebê,Genérico,unidade / embalagem,SKU-0184.jpg,ilustração original,
+SKU-0185,,Fralda infantil G pacote,Bebê,Genérico,unidade / embalagem,SKU-0185.jpg,ilustração original,
+SKU-0186,,Fralda infantil XG pacote,Bebê,Genérico,unidade / embalagem,SKU-0186.jpg,ilustração original,
+SKU-0187,,Lenços umedecidos 48 un,Bebê,Genérico,unidade / embalagem,SKU-0187.jpg,ilustração original,
+SKU-0188,,Sabonete infantil 90 g,Bebê,Genérico,unidade / embalagem,SKU-0188.jpg,ilustração original,
+SKU-0189,,Shampoo infantil 200 ml,Bebê,Genérico,unidade / embalagem,SKU-0189.jpg,ilustração original,
+SKU-0190,,Pomada para assaduras 45 g,Bebê,Genérico,unidade / embalagem,SKU-0190.jpg,ilustração original,
+SKU-0191,,Papinha de fruta 120 g,Bebê,Genérico,unidade / embalagem,SKU-0191.jpg,ilustração original,
+SKU-0192,,Ração para cães 1 kg,Pet,Genérico,unidade / embalagem,SKU-0192.jpg,ilustração original,
+SKU-0193,,Ração para gatos 1 kg,Pet,Genérico,unidade / embalagem,SKU-0193.jpg,ilustração original,
+SKU-0194,,Sachê para cães 100 g,Pet,Genérico,unidade / embalagem,SKU-0194.jpg,ilustração original,
+SKU-0195,,Sachê para gatos 85 g,Pet,Genérico,unidade / embalagem,SKU-0195.jpg,ilustração original,
+SKU-0196,,Areia sanitária 4 kg,Pet,Genérico,unidade / embalagem,SKU-0196.jpg,ilustração original,
+SKU-0197,,Tapete higiênico 7 un,Pet,Genérico,unidade / embalagem,SKU-0197.jpg,ilustração original,
+SKU-0198,,Petisco para cães 60 g,Pet,Genérico,unidade / embalagem,SKU-0198.jpg,ilustração original,
+SKU-0199,,Papel toalha 2 rolos,Utilidades,Genérico,unidade / embalagem,SKU-0199.jpg,ilustração original,
+SKU-0200,,Guardanapo 50 un,Utilidades,Genérico,unidade / embalagem,SKU-0200.jpg,ilustração original,
+SKU-0201,,"Papel alumínio 7,5 m",Utilidades,Genérico,unidade / embalagem,SKU-0201.jpg,ilustração original,
+SKU-0202,,Filme plástico 15 m,Utilidades,Genérico,unidade / embalagem,SKU-0202.jpg,ilustração original,
+SKU-0203,,Filtro de café 30 un,Utilidades,Genérico,unidade / embalagem,SKU-0203.jpg,ilustração original,
+SKU-0204,,Copos descartáveis 50 un,Utilidades,Genérico,unidade / embalagem,SKU-0204.jpg,ilustração original,
+SKU-0205,,Fósforo 10 caixas,Utilidades,Genérico,unidade / embalagem,SKU-0205.jpg,ilustração original,
+SKU-0206,,Velas 8 un,Utilidades,Genérico,unidade / embalagem,SKU-0206.jpg,ilustração original,
+SKU-0207,,Pilha AA 2 un,Utilidades,Genérico,unidade / embalagem,SKU-0207.jpg,ilustração original,
+SKU-0208,,Prato descartável 10 un,Utilidades,Genérico,unidade / embalagem,SKU-0208.jpg,ilustração original,
+SKU-0209,,Sacolas reutilizáveis 1 un,Utilidades,Genérico,unidade / embalagem,SKU-0209.jpg,ilustração original,
+7896791904336,7896791904336,Leite Fermentado Desnatado com Preparado de Fruta,Frios e laticínios,Trevo,"1, 800g",7896791904336.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/679/190/4336/front_pt.3.400.jpg
+7898938890045,7898938890045,Pipeline Punch Juice,Bebidas,Monster,"1, 473ml",7898938890045.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/893/889/0045/front_en.9.400.jpg
+0070847022206,0070847022206,Energy Ultra,Bebidas,"Monster, Monster Energy",473 ml,0070847022206.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/007/084/702/2206/front_pt.4.400.jpg
+7891000305775,7891000305775,Iorgute Morango Molico Triplo Zero 0% Lactose,Frios e laticínios,Nestlé,850g,7891000305775.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/100/030/5775/front_pt.5.400.jpg
+7898924646076,7898924646076,Laranja Legal,Bebidas,Tudo Legal,500ml,7898924646076.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/892/464/6076/front_pt.3.400.jpg
+7898755200386,7898755200386,Iogurte Desnatado Sabor Ameixa,Frios e laticínios,Molico,"1, 850g",7898755200386.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/875/520/0386/front_pt.3.400.jpg
+7899970404306,7899970404306,Chocolate Branco Sabor Merengue de Morango Com Biscoito,Doces e snacks,Hershey's,"1, 77g",7899970404306.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/997/040/4306/front_pt.3.400.jpg
+7891098042569,7891098042569,Chá Mate com Guaraná,Bebidas,Matte Leão,"1, 300ml",7891098042569.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/109/804/2569/front_pt.3.400.jpg
+7899465202042,7899465202042,Energético Sem Açucar,Bebidas,Vulcano,"1, 473ml",7899465202042.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/946/520/2042/front_pt.3.400.jpg
+7894900526509,7894900526509,Bebida Sabor Limão Gaseificada,Mercearia,Crystal,"1, 510ml",7894900526509.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/490/052/6509/front_pt.5.400.jpg
+7891000332221,7891000332221,Molico zero sabor baunilha,Frios e laticínios,Nestlé,850g,7891000332221.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/100/033/2221/front_en.10.400.jpg
+7894900523508,7894900523508,Bebida Sabor Maracujá Gaseificada,Mercearia,Crystal,"1, 510ml",7894900523508.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/490/052/3508/front_pt.3.400.jpg
+7891991002561,7891991002561,guaraná antartica,Bebidas,Antártica,"1, 1l",7891991002561.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/199/100/2561/front_pt.4.400.jpg
+1220000250031,1220000250031,Energético Juice Monster Pacific Punch,Bebidas,MONSTER,473ml,1220000250031.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/122/000/025/0031/front_pt.3.400.jpg
+0070847033301,0070847033301,Energético Mango Loco,Bebidas,Monster,473 ml,0070847033301.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/007/084/703/3301/front_pt.17.400.jpg
+7894900029628,7894900029628,Coca-Cola Triple Zero,Bebidas,Coca-Cola,350 ml,7894900029628.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/490/002/9628/front_pt.3.400.jpg
+7891149210503,7891149210503,Cerveja Caracu,Bebidas,Caracu,350ml,7891149210503.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/114/921/0503/front_en.5.400.jpg
+7891000377543,7891000377543,Choco Trio,Doces e snacks,Nestlé,90g,7891000377543.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/100/037/7543/front_en.11.400.jpg
+7899970403828,7899970403828,Hershey's Ovomaltine Black 75 g,Hortifruti,Hershey's,75 g,7899970403828.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/997/040/3828/front_pt.3.400.jpg
+7899970404160,7899970404160,Hershey's 40% Cacau Meio Amargo,Doces e snacks,Hersheys,Embalagem,7899970404160.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/997/040/4160/front_en.3.400.jpg
+1220000250222,1220000250222,Ultra Watermelon,Bebidas,Monster Energy,"1, 473ml",1220000250222.jpg,ilustração original,
+7894900321753,7894900321753,"Refrigerante Citrus Schweppes Garrafa 1,5l",Bebidas,SCHWEPPES,1.5l,7894900321753.jpg,ilustração original,
+7894900701609,7894900701609,Refrigerante Sem Açúcar Coca Cola Garrafa 600ml,Bebidas,COCA-COLA,600ml,7894900701609.jpg,ilustração original,
+7894900011609,7894900011609,Refrigerante de cola,Bebidas,Coca Cola,600 ml,7894900011609.jpg,ilustração original,
+0611269991000,0611269991000,Energy Drink,Bebidas,Red Bull,250 ml,0611269991000.jpg,ilustração original,
+7898080663733,7898080663733,Energético Baly Tradicional,Bebidas,BALY,"1, 473ml",7898080663733.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/808/066/3733/front_pt.3.400.jpg
+7896315120082,7896315120082,Refrigerante Sabor Uva,Bebidas,Coroa,"1, 2l",7896315120082.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/631/512/0082/front_pt.3.400.jpg
+9002490291143,9002490291143,Energético Red Bull Sem Açucar,Bebidas,Red Bull,"1, 473ml",9002490291143.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/900/249/029/1143/front_pt.7.400.jpg
+7898510050188,7898510050188,Classic Capuccino,Mercearia,LaSanté,200g,7898510050188.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/851/005/0188/front_pt.3.400.jpg
+7898206501499,7898206501499,Suco De Goiaba Orgânico,Bebidas,NATIVE,1l,7898206501499.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/820/650/1499/front_pt.7.400.jpg
+7896050201763,7896050201763,HYDRO PROTEIN UVA,Bebidas,MOVING,500ml,7896050201763.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/605/020/1763/front_en.3.400.jpg
+7898206502199,7898206502199,Suco de Tangerina Orgânico,Bebidas,Não informada,1l,7898206502199.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/820/650/2199/front_pt.3.400.jpg
+7896050201756,7896050201756,Hydro Protein - Moving,Mercearia,Moving,500ml,7896050201756.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/605/020/1756/front_en.8.400.jpg
+7896050201886,7896050201886,Hydro Protein,Mercearia,Moving,500ml,7896050201886.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/605/020/1886/front_pt.3.400.jpg
+7898939247015,7898939247015,Leite Uht Integral,Frios e laticínios,LEITÍSSIMO,1l,7898939247015.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/893/924/7015/front_pt.40.400.jpg
+7898206500683,7898206500683,Suco De Maracujá Orgânico,Bebidas,NATIVE,1l,7898206500683.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/820/650/0683/front_pt.7.400.jpg
+7898923082820,7898923082820,Suco Tropical de Caju Adoçado,Mercearia,Sumo,300 ml,7898923082820.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/892/308/2820/front_pt.5.400.jpg
+7896184800504,7896184800504,Flocão,Mercearia,Não informada,Embalagem,7896184800504.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/618/480/0504/front_fr.3.400.jpg
+7896102582949,7896102582949,Maionese Heinz Pote 400g,Mercearia,Heinz,400g,7896102582949.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/610/258/2949/front_pt.3.400.jpg
+7896045110407,7896045110407,Beb Lactea 3Corac 250ml Whey Cappuccino,Mercearia,3 corações,6,7896045110407.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/604/511/0407/front_en.7.400.jpg
+7896045110629,7896045110629,Power Whey 3 coraçoes sabor Biscoito,Frios e laticínios,3 corações,250 mL,7896045110629.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/604/511/0629/front_pt.26.400.jpg
+7891008116632,7891008116632,Garoto garotices 250g,Doces e snacks,Garoto,250 g,7891008116632.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/100/811/6632/front_es.27.400.jpg
+7894900501001,7894900501001,Isotônico Uva,Bebidas,"POWERADE, Powerade",500ml,7894900501001.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/490/050/1001/front_pt.14.400.jpg
+7896002302197,7896002302197,Pão De Forma Original Pullman Artesano Pacote 500g,Padaria,Pullman Artesano,500g,7896002302197.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/600/230/2197/front_pt.14.400.jpg
+2575404642685,2575404642685,Bananada Natural com Cupuaçu,Doces e snacks,Não informada,230g,2575404642685.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/257/540/464/2685/front_pt.3.400.jpg
+7896839125723,7896839125723,Linhaça Dourada Integral Da Magrinha Pouch 200g,Mercearia,DA MAGRINHA,200g,7896839125723.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/683/912/5723/front_pt.3.400.jpg
+7622210696632,7622210696632,Refresco Em Pó Laranja Zero Açúcar Clight Pacote 8g,Bebidas,CLIGHT,8g,7622210696632.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/762/221/069/6632/front_pt.3.400.jpg
+7891095015788,7891095015788,Tomilho em Flocos,Mercearia,Kitano,10g,7891095015788.jpg,ilustração original,
+7891095154012,7891095154012,Pimenta Do Reino Preta Moída Kitano Pacote 50g,Mercearia,KITANO,50g,7891095154012.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/109/515/4012/front_pt.3.400.jpg
+7896290300714,7896290300714,Arroz integral Prato Fino,Mercearia,Pirahy,1 kg,7896290300714.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/629/030/0714/front_pt.28.400.jpg
+7896623100011,7896623100011,Leite Pasteurizado Tipo A Integral Xandô Garrafa 1l,Frios e laticínios,XANDO,1l,7896623100011.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/662/310/0011/front_pt.3.400.jpg
+7896534400200,7896534400200,VENTURELLI Farinha de Trigo Venturelli,Mercearia,Venturelli,1 kg,7896534400200.jpg,ilustração original,
+7896099100256,7896099100256,"Feijão Carioca Tipo 1 (cálcio 62mg, ferro 4mg)",Mercearia,5 estrelas,Embalagem,7896099100256.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/609/910/0256/front_en.3.400.jpg
+7896116900029,7896116900029,Feijão carioca kicaldo,Mercearia,Kicaldo,1kg,7896116900029.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/611/690/0029/front_pt.16.400.jpg
+7896006744115,7896006744115,feijão carioca camil,Mercearia,"CAMIL, Camil Alimentos S.A.",1kg,7896006744115.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/600/674/4115/front_pt.26.400.jpg
+7896062602008,7896062602008,Feijão Carioca,Mercearia,Solito,1Kg,7896062602008.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/606/260/2008/front_pt.3.400.jpg
+7896116902016,7896116902016,KICALDO Feijão Carioca,Mercearia,Kicaldo,qkg,7896116902016.jpg,ilustração original,
+7893500018483,7893500018483,Arroz Integral Tio João Tipo 1 1kg,Mercearia,TIO JOAO,1kg,7893500018483.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/350/001/8483/front_pt.8.400.jpg
+7896230400443,7896230400443,Arroz Integral Albaruska 1 Kg,Mercearia,"Albaruska, Cerealista Albaruska LTDA",1 kg,7896230400443.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/623/040/0443/front_pt.4.400.jpg
+7896200115346,7896200115346,Feijão carioca comum tipo 1,Mercearia,Broto legal,1kg,7896200115346.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/620/011/5346/front_pt.4.400.jpg
+7896534403102,7896534403102,FAMIGLIA VENTURELLI Farinha De Trigo Integral Famiglia Venturelli,Mercearia,Famiglia Venturelli,1 kg,7896534403102.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/653/440/3102/front_pt.15.400.jpg
+7896006755517,7896006755517,Arroz Integral,Mercearia,"Camil, Camil Alimentos S.A.",1 kg,7896006755517.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/600/675/5517/front_pt.3.400.jpg
+7897309400296,7897309400296,Fermento Biológico Seco Instantâneo Mauri 10 g,Mercearia,"Mauri, AB Brasil Indústri e Comércio de Alinentos LTDA",10 g,7897309400296.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/730/940/0296/front_pt.3.400.jpg
+7896256605457,7896256605457,Manteiga Zero Lactose Tirol 200g,Frios e laticínios,Tirol,200 g,7896256605457.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/625/660/5457/front_pt.12.400.jpg
+7896066810447,7896066810447,Manteiga c/ Sal Zero Lactose Teixeira 200g,Frios e laticínios,Teixeira,200 g,7896066810447.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/606/681/0447/front_pt.7.400.jpg
+7896253401489,7896253401489,Cream craker rancheiro - Rancheiro,Mercearia,Rancheiro,Embalagem,7896253401489.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/625/340/1489/front_en.4.400.jpg
+7893000394209,7893000394209,Margarina Cremosa com Sal,Frios e laticínios,Qualy,500 g,7893000394209.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/300/039/4209/front_pt.21.400.jpg
+7891024132906,7891024132906,Pasta de Dente Colgate Máxima Proteção Anticáries com Flúor Menta Refrescante com,Higiene e beleza,Colgate,50 g,7891024132906.jpg,ilustração original,
+7896045110667,7896045110667,Capuccino Sabor Chocolate Power Whey,Frios e laticínios,3 corações,250 mL,7896045110667.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/604/511/0667/front_pt.38.400.jpg
+7896982100035,7896982100035,Ovos Brancos Extra,Hortifruti,Mantiqueira,20,7896982100035.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/698/210/0035/front_pt.10.400.jpg
+7891000109908,7891000109908,Leite em Pó Sem Lactose,Frios e laticínios,"Nestlé, Ninho",380 g,7891000109908.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/100/010/9908/front_pt.13.400.jpg
+7891025124603,7891025124603,Iogurte Semidesnatado Natural Zero Lactose Danone,Frios e laticínios,Danone,160 g,7891025124603.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/102/512/4603/front_pt.3.400.jpg
+7891164004248,7891164004248,Linguiça Toscana Aurora,Açougue e congelados,Aurora,800 g,7891164004248.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/116/400/4248/front_pt.5.400.jpg
+7898904874048,7898904874048,Pão de Forma,Padaria,PlufNut,400g,7898904874048.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/890/487/4048/front_pt.3.400.jpg
+7898923217697,7898923217697,Guaravita,Mercearia,Não informada,1 l,7898923217697.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/892/321/7697/front_pt.3.400.jpg
+7891150079212,7891150079212,Ketchup Arisco Squeeze 370g,Mercearia,Arisco,370g,7891150079212.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/115/007/9212/front_pt.5.400.jpg
+7893000073166,7893000073166,Lasanha Quatro Queijos Sadia Pacote 1kg Embalagem Econômica,Frios e laticínios,SADIA,1kg,7893000073166.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/300/007/3166/front_pt.8.400.jpg
+7894900185003,7894900185003,Refrigerante Kuat 2.0 Guarana 2lt,Bebidas,GUARANÁ KUAT,Embalagem,7894900185003.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/490/018/5003/front_pt.3.400.jpg
+7892840820640,7892840820640,Batata Frita Rústica Cream Cheese Lays Pacote 68g,Doces e snacks,Lay's,68g,7892840820640.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/284/082/0640/front_pt.18.400.jpg
+7892840817916,7892840817916,doritos original 210 gramas,Doces e snacks,DORITOS,210g,7892840817916.jpg,Open Food Facts • CC BY-SA,https://images.openfoodfacts.org/images/products/789/284/081/7916/front_pt.25.400.jpg

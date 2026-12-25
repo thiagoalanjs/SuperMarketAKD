@@ -1,0 +1,9 @@
+IMPORT_LIB "native/supermarket.akdl";
+Int Fcc_MAIN() ::
+    IF Fcc_GUIOPEN()!=1 ::
+        Psh >> "Não foi possível iniciar a interface GTK." \L;
+        ret 1;
+    ::EIF
+    Fcc_GUIRUN();
+    ret 0;
+::EFcc
