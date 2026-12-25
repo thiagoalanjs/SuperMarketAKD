@@ -1,0 +1,19 @@
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -u testes/test_integration.py
+PASS|INT-01|Inicialização idempotente; 289 produtos, saldo e preços zero; listagem completa
+PASS|INT-02|Entrada 12, saída 2, saldo 10 persistido
+PASS|INT-03|Quatro solicitações inválidas recusadas; saldo 10, histórico 2
+PASS|INT-04|Preço em centavos mantido em 999 após rejeição de preço negativo
+PASS|INT-05|Cadastro persistido com acento; duplicidade SKU e EAN recusadas
+PASS|INT-06|Histórico retorna saídas e entradas em ordem cronológica inversa
+PASS|INT-07|8 saídas concorrentes: 5 aceitas, 3 recusadas; saldo final 0 e 7 movimentos
+PASS|INT-08|SQLite integrity_check=ok; foreign_key_check sem violações
+PASS|INT-09|Rede indisponível simulada; cache 1111 preservado, sem cache = SEM DADOS; preço local 1234
+PASS|INT-10|Associação de foto válida persistida; nome fora do padrão rejeitado
+PASS|INT-11|FUNC-001: setor inválido recusado; valores válidos persistidos
+PASS|INT-12|Dados legados, estoque e preço preservados; catálogo continua legível
+PASS|INT-13|FUNC-003: mesmo EAN e tentativa duplicada preservam referência integral e preço
+PASS|INT-14|Troca efetiva do EAN invalida cache, sem alterar preço local
+PASS|INT-15|FUNC-002: protocolo de histórico vazio confirmado pelo worker real
+Integração SQLite, catálogo, movimentos concorrentes, duplicidade, preço e persistência aprovados.
+
+exit=0 tempo=0.106s

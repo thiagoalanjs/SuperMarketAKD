@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="PDVAKD" tests="19" failures="0">
+  <testcase name="PDV-01">
+    <system-out>Migração idempotente; 289 produtos, preços e saldos anteriores preservados</system-out>
+  </testcase>
+  <testcase name="PDV-02">
+    <system-out>Dois carrinhos persistentes independentes; ID duplicado/inválido recusado</system-out>
+  </testcase>
+  <testcase name="PDV-03">
+    <system-out>Carrinho acumula quantidade, soma exata 4899 centavos, sem reserva ou baixa antecipada</system-out>
+  </testcase>
+  <testcase name="PDV-04">
+    <system-out>Remoção atualiza total, item ausente recusado</system-out>
+  </testcase>
+  <testcase name="PDV-05">
+    <system-out>Sete entradas inválidas recusadas; carrinho inalterado (inclui produto sem preço)</system-out>
+  </testcase>
+  <testcase name="PDV-06">
+    <system-out>Pagamento insuficiente não baixa estoque e mantém carrinho aberto</system-out>
+  </testcase>
+  <testcase name="PDV-07">
+    <system-out>Venda persistida e estoque baixado na mesma transação; troco 103</system-out>
+  </testcase>
+  <testcase name="PDV-08">
+    <system-out>Retry idempotente; pagamento divergente, edição e cancelamento de venda recusados</system-out>
+  </testcase>
+  <testcase name="PDV-09">
+    <system-out>Cancelamento de carrinho aberto não altera estoque</system-out>
+  </testcase>
+  <testcase name="PDV-10">
+    <system-out>Carrinho vazio não pode ser finalizado</system-out>
+  </testcase>
+  <testcase name="PDV-11">
+    <system-out>Preço alterado após leitura exige revisão; venda revalidada com preço novo</system-out>
+  </testcase>
+  <testcase name="PDV-12">
+    <system-out>Estoque alterado pelo SuperMarketAKD após leitura impede venda integral</system-out>
+  </testcase>
+  <testcase name="PDV-13">
+    <system-out>Falha induzida na segunda baixa revertem primeira baixa e venda; repetição posterior aprovada</system-out>
+  </testcase>
+  <testcase name="PDV-14">
+    <system-out>Leitura de EAN real do catálogo encontra o produto e baixa estoque correto</system-out>
+  </testcase>
+  <testcase name="PDV-15">
+    <system-out>Dois caixas concorrem pela última unidade: uma venda, uma rejeição, saldo zero</system-out>
+  </testcase>
+  <testcase name="PDV-16">
+    <system-out>Dez finalizações concorrentes do mesmo carrinho: uma única baixa, retries idempotentes</system-out>
+  </testcase>
+  <testcase name="PDV-17">
+    <system-out>100 caixas concorrentes disputam 10 unidades: 10 vendas, 90 recusas por saldo, estoque zero; 0.058s</system-out>
+  </testcase>
+  <testcase name="PDV-18">
+    <system-out>1000 vendas reais com 24 processos concorrentes; total 199000 centavos, troco 1000, saldo zero; 4.407s</system-out>
+  </testcase>
+  <testcase name="PDV-19">
+    <system-out>Reconciliação completa: vendas, total, movimentos e SQLite íntegros; nenhum carrinho aberto/cancelado baixou estoque</system-out>
+  </testcase>
+</testsuite>

@@ -1,0 +1,12 @@
+$ ./test-ui
+GTK runtime 3.24.49
+PASS|GUI-01|CSS GTK3 aceito pelo parser
+PASS|GUI-02|7 verificações de conversão monetária aprovadas
+PASS|GUI-03|3 verificações de nome de arquivo aprovadas
+PASS|GUI-04|289 arquivos de imagem decodificados; miniaturas <= 44 px
+PASS|GUI-05|GIO executou worker nativo de forma assíncrona e leu o protocolo
+PASS|GUI-06|FUNC-002: histórico vazio com e sem quebra de linha e histórico preenchido
+PASS|GUI-07|Opções construídas do catálogo completo, sem duplicatas; setores históricos, marcas, embalagens e padrões
+CSS, conversão monetária, caminho de imagem, GIO, protocolo e miniaturas do catálogo aprovados.
+
+exit=0 tempo=0.083s

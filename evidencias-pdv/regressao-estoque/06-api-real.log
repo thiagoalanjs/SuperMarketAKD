@@ -1,0 +1,7 @@
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -u testes/test_live.py
+OK
+OK: preço de venda salvo.
+SEM DADOS: Sem conexão, timeout ou resposta acima do limite.
+BLOCK|LIVE-01|Serviço externo não forneceu observação válida; não houve invenção de preço
+
+exit=2 tempo=8.049s

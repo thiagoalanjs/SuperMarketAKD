@@ -184,6 +184,9 @@ static gboolean refresh(const char *preferred){
  if(valid){GtkTreePath*p=gtk_tree_model_get_path(m,&i);gtk_tree_view_set_cursor(GTK_TREE_VIEW(tree),p,NULL,FALSE);gtk_tree_path_free(p);}
  selection(gtk_tree_view_get_selection(GTK_TREE_VIEW(tree)),NULL);return TRUE;
 }
+static void refresh_clicked(GtkButton*b,gpointer d){
+ (void)b;(void)d;gchar*s=selected();if(refresh(s))notice("Estoque atualizado do SQLite compartilhado.");g_free(s);
+}
 static void search_changed(GtkWidget*w,gpointer d){
  (void)w;(void)d;if(loading)return;gtk_tree_model_filter_refilter(filter);
  GtkTreeSelection*sel=gtk_tree_view_get_selection(GTK_TREE_VIEW(tree));GtkTreeIter it;
@@ -342,6 +345,7 @@ int64_t gui_open(void){
  window=gtk_window_new(GTK_WINDOW_TOPLEVEL);gtk_window_set_default_size(GTK_WINDOW(window),1320,840);gtk_widget_set_size_request(window,980,700);gtk_window_set_position(GTK_WINDOW(window),GTK_WIN_POS_CENTER);g_signal_connect(window,"destroy",G_CALLBACK(closed),NULL);
  GtkWidget*h=gtk_header_bar_new();gtk_header_bar_set_title(GTK_HEADER_BAR(h),"SuperMarketAKD");gtk_header_bar_set_subtitle(GTK_HEADER_BAR(h),"Gestão de estoque • akdLang / GTK3");gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(h),TRUE);gtk_window_set_titlebar(GTK_WINDOW(window),h);
  GtkWidget*new=button("+ Cadastrar produto","primary");gtk_header_bar_pack_end(GTK_HEADER_BAR(h),new);g_signal_connect(new,"clicked",G_CALLBACK(new_product),NULL);
+ GtkWidget*reload=button("Atualizar estoque",NULL);gtk_header_bar_pack_start(GTK_HEADER_BAR(h),reload);g_signal_connect(reload,"clicked",G_CALLBACK(refresh_clicked),NULL);
  GtkWidget*root=box(GTK_ORIENTATION_VERTICAL,10,NULL);gtk_container_set_border_width(GTK_CONTAINER(root),16);gtk_container_add(GTK_CONTAINER(window),root);
  add(root,label("Visão geral do supermercado","title"),FALSE);add(root,label("Catálogo local, controle de saldo e referências de preços independentes.","subtitle"),FALSE);
  GtkWidget*metrics=box(GTK_ORIENTATION_HORIZONTAL,10,NULL);add(root,metrics,FALSE);

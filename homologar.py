@@ -85,7 +85,7 @@ def flags(which):
 manifest={}
 with tempfile.TemporaryDirectory(prefix='akd-homologacao-') as t:
     work=Path(t)/'SuperMarketAKD';work.mkdir()
-    for name in ['main.akdl','worker.akdl','build.sh','run.sh','test.sh']:
+    for name in ['main.akdl','worker.akdl','pdv_main.akdl','pdv_worker.akdl','pdv-run.sh','pdv-lab.sh','build.sh','run.sh','test.sh']:
         shutil.copy2(ROOT/name,work/name)
     for name in ['lib','native','testes']:
         shutil.copytree(ROOT/name,work/name,ignore=shutil.ignore_patterns('*.so','*.o','*.pyc','__pycache__'))
@@ -104,11 +104,11 @@ with tempfile.TemporaryDirectory(prefix='akd-homologacao-') as t:
         if p.is_file():manifest[str(p.relative_to(work))]=sha(p)
     manifest['homologar.py']=sha(ROOT/'homologar.py')
     rc,lines,log=run('01-build',['bash','build.sh'],work)
-    build_ok=rc==0 and all((work/x).is_file() for x in ['SuperMarketAKD','supermarket-worker','native/libsupermarket.so'])
-    rec('BUILD-01','Compilação de dois executáveis akdLang e ponte GTK3','APROVADO' if build_ok else 'FALHOU',log,
+    build_ok=rc==0 and all((work/x).is_file() for x in ['SuperMarketAKD','supermarket-worker','native/libsupermarket.so','PDVAKD','pdv-worker','native/libpdv.so'])
+    rec('BUILD-01','Compilação de executáveis akdLang e pontes GTK3','APROVADO' if build_ok else 'FALHOU',log,
         'Executáveis e biblioteca compartilhada gerados' if build_ok else 'Compilação incompleta')
     if build_ok:
-        for name in ['SuperMarketAKD','supermarket-worker','native/libsupermarket.so']:
+        for name in ['SuperMarketAKD','supermarket-worker','native/libsupermarket.so','PDVAKD','pdv-worker','native/libpdv.so']:
             meta['sha256:'+name]=sha(work/name)
         group(core_names,*run('02-core',[compiler,'exec','testes/test_core.akdl'],work))
         group(int_names,*run('03-integracao',[sys.executable,'-u','testes/test_integration.py'],work))

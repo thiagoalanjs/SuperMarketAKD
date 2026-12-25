@@ -35,6 +35,10 @@ Ou compile com `AKDLANGC=/caminho/akdlangc ./build.sh`. O SQLite é criado em `d
 
 **Validação:** 61 cenários obrigatórios, 1 consulta HTTPS real e 1 teste separado de atualização aprovados. 10 cenários visuais pendentes. Consulte [homologação](HOMOLOGACAO.md), [resultado da campanha](evidencias-correcao/resultado.json), [log de atualização](evidencias-correcao/07-upgrade.log) e [roteiro visual](ROTEIRO_VISUAL.md).
 
+## Integração PDVAKD (laboratório)
+
+A aplicação agora possui um segundo executável nativo conectado ao mesmo SQLite. Carrinhos, vendas, troco e baixa atômica são implementados em akdLang; o pagamento é **simulado**, sem documento fiscal. Para testar dois caixas sem tocar no seu banco existente, siga o [guia PDVAKD](PDVAKD.md). Os testes concorrentes são reproduzíveis com `./test-pdv.sh`.
+
 ## API real de preços
 
 Open Prices, mantida pelo Open Food Facts:

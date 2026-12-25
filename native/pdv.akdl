@@ -1,0 +1,5 @@
+IMPORT_LIB "libpdv.so";
+LIB PDVUI ::
+    Int Fcc_PDVGUIOPEN(Str $VR_CAIXA, Str $VR_CARRINHO) = "pdv_gui_open";
+    Int Fcc_PDVGUIRUN() = "pdv_gui_run";
+::ELIB
