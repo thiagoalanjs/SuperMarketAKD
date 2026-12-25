@@ -1,0 +1,4 @@
+PASS|PDV-G01|CSS aceito pelo GTK3 sem display
+PASS|PDV-G02|Conversão monetária exata em centavos e rejeição de formatos inválidos
+PASS|PDV-G03|Protocolo de resumo validado; estado desconhecido rejeitado
+PASS|PDV-G04|PDF não fiscal gerado pelo mesmo renderizador Cairo/Pango, sem impressora

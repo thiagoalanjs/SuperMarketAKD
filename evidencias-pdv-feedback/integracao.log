@@ -1,0 +1,19 @@
+PASS|PDV-01|Migração idempotente; 289 produtos, preços e saldos anteriores preservados
+PASS|PDV-02|Dois carrinhos persistentes independentes; ID duplicado/inválido recusado
+PASS|PDV-03|Carrinho acumula quantidade, soma exata 4899 centavos, sem reserva ou baixa antecipada
+PASS|PDV-04|Remoção atualiza total, item ausente recusado
+PASS|PDV-05|Sete entradas inválidas recusadas; carrinho inalterado (inclui produto sem preço)
+PASS|PDV-06|Pagamento insuficiente não baixa estoque e mantém carrinho aberto
+PASS|PDV-07|Venda persistida e estoque baixado na mesma transação; troco 103
+PASS|PDV-08|Retry idempotente; pagamento divergente, edição e cancelamento de venda recusados
+PASS|PDV-09|Cancelamento de carrinho aberto não altera estoque
+PASS|PDV-10|Carrinho vazio não pode ser finalizado
+PASS|PDV-11|Preço alterado após leitura exige revisão; venda revalidada com preço novo
+PASS|PDV-12|Estoque alterado pelo SuperMarketAKD após leitura impede venda integral
+PASS|PDV-13|Falha induzida na segunda baixa revertem primeira baixa e venda; repetição posterior aprovada
+PASS|PDV-14|Leitura de EAN real do catálogo encontra o produto e baixa estoque correto
+PASS|PDV-15|Dois caixas concorrem pela última unidade: uma venda, uma rejeição, saldo zero
+PASS|PDV-16|Dez finalizações concorrentes do mesmo carrinho: uma única baixa, retries idempotentes
+PASS|PDV-17|100 caixas concorrentes disputam 10 unidades: 10 vendas, 90 recusas por saldo, estoque zero; 0.053s
+PASS|PDV-18|1000 vendas reais com 24 processos concorrentes; total 199000 centavos, troco 1000, saldo zero; 4.281s
+PASS|PDV-19|Reconciliação completa: vendas, total, movimentos e SQLite íntegros; nenhum carrinho aberto/cancelado baixou estoque
