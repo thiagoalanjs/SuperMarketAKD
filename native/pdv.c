@@ -20,7 +20,7 @@ static const char css[]=
  "headerbar{background:#143b31;color:#fff;border:0;text-shadow:none;}"
  "headerbar .title,headerbar .subtitle{color:#fff;}"
  "label{color:#173e33;} .headline{font-size:30px;font-weight:bold;}"
- ".small{font-size:12px;color:#4d6d61;} .card{background:#ffffff;border:1px solid #cce0d4;border-radius:14px;padding:18px;}"
+ ".small{font-size:12px;color:#4d6d61;} .feedback{padding:10px;border-radius:8px;background:#e5f1e9;color:#174435;font-weight:bold;} .feedback.error{background:#fff0ee;color:#a32920;} .feedback.waiting{background:#fff4d8;color:#74510d;} .card{background:#ffffff;border:1px solid #cce0d4;border-radius:14px;padding:18px;}"
  ".big{font-size:34px;font-weight:700;color:#176745;}"
  "entry,spinbutton{background-image:none;background-color:#fff;color:#18372c;border:1px solid #b8d3c3;border-radius:8px;padding:8px;caret-color:#173e33;}"
  "button{background-image:none;background-color:#e5f1e9;color:#174435;border:1px solid #bdd6c6;border-radius:8px;text-shadow:none;font-weight:bold;padding:10px;}"
@@ -33,7 +33,13 @@ static GtkWidget *box(GtkOrientation o,int gap,const char*klass){GtkWidget*w=gtk
 static void pack(GtkWidget*b,GtkWidget*w,gboolean expand){gtk_box_pack_start(GTK_BOX(b),w,expand,expand,0);}
 static GtkWidget *label(const char*s,const char*k){GtkWidget*w=gtk_label_new(s);gtk_label_set_xalign(GTK_LABEL(w),0);gtk_label_set_line_wrap(GTK_LABEL(w),TRUE);if(k)gtk_style_context_add_class(gtk_widget_get_style_context(w),k);return w;}
 static GtkWidget *button(const char*s,gboolean primary){GtkWidget*w=gtk_button_new_with_label(s);if(primary)gtk_style_context_add_class(gtk_widget_get_style_context(w),"primary");return w;}
-static void tell(const char*s){gtk_label_set_text(GTK_LABEL(status),s?s:"");}
+static void tell(const char*s){
+ GtkStyleContext*style=gtk_widget_get_style_context(status);
+ gtk_style_context_remove_class(style,"error");gtk_style_context_remove_class(style,"waiting");
+ if(s&&(g_str_has_prefix(s,"ERRO:")||g_str_has_prefix(s,"Informe")||g_str_has_prefix(s,"Selecione")))gtk_style_context_add_class(style,"error");
+ else if(busy)gtk_style_context_add_class(style,"waiting");
+ gtk_label_set_text(GTK_LABEL(status),s?s:"");
+}
 static gchar *money(gint64 v){return g_strdup_printf("R$ %"G_GINT64_FORMAT",%02"G_GINT64_FORMAT,v/100,v%100);}
 static gboolean integer(const char*s,gint64*v){
  if(!s||!*s)return FALSE;
@@ -96,12 +102,41 @@ static gboolean open_cart(void){
  if(!command(args,&out)){tell(out);g_free(out);g_free(next);return FALSE;}
  g_free(id);id=next;gboolean ok=refresh();if(ok){tell(out);gtk_entry_set_text(GTK_ENTRY(cash),"");gtk_widget_grab_focus(code);}g_free(out);return ok;
 }
+// Keep scanner input responsive while the akdLang subprocess checks stock and price.
+static gboolean worker_result(GSubprocess*p,GAsyncResult*r,gchar**out){
+ gchar*err=NULL;GError*e=NULL;*out=NULL;
+ gboolean ok=g_subprocess_communicate_utf8_finish(p,r,out,&err,&e)&&g_subprocess_get_successful(p);
+ if(!*out||!**out){g_free(*out);*out=g_strdup("ERRO: worker sem resposta válida.");ok=FALSE;}
+ g_strstrip(*out);
+ if(!ok&&!g_str_has_prefix(*out,"ERRO:")){
+  gchar*msg=g_strdup_printf("ERRO: %s",*out);g_free(*out);*out=msg;
+ }
+ g_free(err);g_clear_error(&e);return ok;
+}
+static void add_done(GObject*obj,GAsyncResult*r,gpointer d){
+ (void)d;gchar*out=NULL;
+ gboolean ok=worker_result(G_SUBPROCESS(obj),r,&out);
+ g_clear_object(&pending);busy=FALSE;
+ if(win){
+  if(ok){
+   gtk_entry_set_text(GTK_ENTRY(code),"");gtk_entry_set_text(GTK_ENTRY(qty),"1");
+   if(refresh())tell(out);
+   else tell("ERRO: inclusão registrada, mas falhou a atualização do carrinho. Reabra pelo UUID antes de repetir.");
+  }else tell(out);
+  controls();gtk_widget_grab_focus(code);
+ }
+ g_free(out);
+}
 static void add_item(GtkWidget*w,gpointer d){
- (void)w;(void)d;if(busy)return;const gchar*key=gtk_entry_get_text(GTK_ENTRY(code));const gchar*n=gtk_entry_get_text(GTK_ENTRY(qty));gint64 q;
- if(!*key||!integer(n,&q)||q<1||q>1000){tell("Informe SKU/EAN e quantidade inteira entre 1 e 1000.");return;}
- const char*args[]={"./pdv-worker","add",id,key,n,NULL};gchar*out=NULL;
- gboolean ok=command(args,&out);if(!ok||refresh())tell(out);
- if(ok){gtk_entry_set_text(GTK_ENTRY(code),"");gtk_entry_set_text(GTK_ENTRY(qty),"1");gtk_widget_grab_focus(code);}g_free(out);
+ (void)w;(void)d;if(busy)return;
+ gchar*key=g_strdup(gtk_entry_get_text(GTK_ENTRY(code)));g_strstrip(key);
+ const gchar*n=gtk_entry_get_text(GTK_ENTRY(qty));gint64 q;
+ if(!*key||!integer(n,&q)||q<1||q>1000){tell("Informe SKU/EAN e quantidade inteira entre 1 e 1000.");g_free(key);return;}
+ const char*args[]={"./pdv-worker","add",id,key,n,NULL};GError*e=NULL;
+ pending=g_subprocess_newv(args,G_SUBPROCESS_FLAGS_STDOUT_PIPE|G_SUBPROCESS_FLAGS_STDERR_PIPE,&e);g_free(key);
+ if(!pending){tell("ERRO: falha ao iniciar o worker PDV.");g_clear_error(&e);return;}
+ busy=TRUE;controls();tell("Consultando produto e incluindo no carrinho…");
+ g_subprocess_communicate_utf8_async(pending,NULL,NULL,add_done,NULL);
 }
 static void remove_item(GtkWidget*w,gpointer d){
  (void)w;(void)d;if(busy)return;GtkTreeIter it;GtkTreeModel*m=NULL;
@@ -156,7 +191,7 @@ static void receipt(GtkWidget*w,gpointer d){
  gboolean ok=path&&write_receipt_pdf(path,t->str);tell(ok?"Comprovante PDF não fiscal salvo.":"Não foi possível salvar PDF.");g_string_free(t,TRUE);g_free(path);}
  gtk_widget_destroy(dlg);
 }
-static gboolean delete_window(GtkWidget*w,GdkEvent*event,gpointer d){(void)w;(void)event;(void)d;if(busy){tell("Aguarde a conclusão da venda.");return TRUE;}return FALSE;}
+static gboolean delete_window(GtkWidget*w,GdkEvent*event,gpointer d){(void)w;(void)event;(void)d;if(busy){tell("Aguarde a conclusão da operação.");return TRUE;}return FALSE;}
 static void closed(GtkWidget*w,gpointer d){(void)w;(void)d;win=NULL;gtk_main_quit();}
 static void column(const char*title,int index,gboolean expand){GtkCellRenderer*r=gtk_cell_renderer_text_new();GtkTreeViewColumn*c=gtk_tree_view_column_new_with_attributes(title,r,"text",index,NULL);gtk_tree_view_column_set_expand(c,expand);gtk_tree_view_column_set_resizable(c,TRUE);gtk_tree_view_append_column(GTK_TREE_VIEW(tree),c);}
 int64_t pdv_gui_open(const char*cx,const char*resume){
@@ -175,6 +210,7 @@ int64_t pdv_gui_open(const char*cx,const char*resume){
  code=gtk_entry_new();gtk_entry_set_placeholder_text(GTK_ENTRY(code),"Digite ou escaneie o EAN e pressione Enter");gtk_entry_set_max_length(GTK_ENTRY(code),24);pack(scan,code,TRUE);
  qty=gtk_entry_new();gtk_entry_set_text(GTK_ENTRY(qty),"1");gtk_entry_set_max_length(GTK_ENTRY(qty),4);gtk_entry_set_width_chars(GTK_ENTRY(qty),5);pack(scan,qty,FALSE);
  add_btn=button("Adicionar",TRUE);pack(scan,add_btn,FALSE);
+ status=label("Preparando banco…","feedback");gtk_label_set_selectable(GTK_LABEL(status),TRUE);pack(left,status,FALSE);
  model=gtk_list_store_new(COLS,G_TYPE_STRING,G_TYPE_STRING,G_TYPE_STRING,G_TYPE_STRING,G_TYPE_STRING);tree=gtk_tree_view_new_with_model(GTK_TREE_MODEL(model));column("SKU",SKU,FALSE);column("Produto",NAME,TRUE);column("Qtd.",QTY,FALSE);column("Unitário",UNIT,FALSE);column("Subtotal",SUBTOTAL,FALSE);
  GtkWidget*scroll=gtk_scrolled_window_new(NULL,NULL);gtk_container_add(GTK_CONTAINER(scroll),tree);pack(left,scroll,TRUE);
  remove_btn=button("Remover selecionado",FALSE);pack(left,remove_btn,FALSE);
@@ -183,7 +219,7 @@ int64_t pdv_gui_open(const char*cx,const char*resume){
  pack(right,label("Valor recebido em dinheiro (simulado)",NULL),FALSE);cash=gtk_entry_new();gtk_entry_set_placeholder_text(GTK_ENTRY(cash),"0,00");gtk_entry_set_max_length(GTK_ENTRY(cash),16);pack(right,cash,FALSE);
  pay_btn=button("Finalizar venda",TRUE);pack(right,pay_btn,FALSE);pack(right,label("TROCO DA VENDA","small"),FALSE);change_label=label("R$ 0,00","big");pack(right,change_label,FALSE);
  pdf_btn=button("Salvar comprovante PDF",FALSE);pack(right,pdf_btn,FALSE);cancel_btn=button("Cancelar carrinho",FALSE);pack(right,cancel_btn,FALSE);new_btn=button("Novo carrinho",FALSE);pack(right,new_btn,FALSE);
- status=label("Preparando banco…","small");pack(root,status,FALSE);
+
  g_signal_connect(code,"activate",G_CALLBACK(add_item),NULL);g_signal_connect(add_btn,"clicked",G_CALLBACK(add_item),NULL);g_signal_connect(remove_btn,"clicked",G_CALLBACK(remove_item),NULL);g_signal_connect(pay_btn,"clicked",G_CALLBACK(checkout),NULL);g_signal_connect(cancel_btn,"clicked",G_CALLBACK(cancel_cart),NULL);g_signal_connect(new_btn,"clicked",G_CALLBACK(new_cart),NULL);g_signal_connect(pdf_btn,"clicked",G_CALLBACK(receipt),NULL);
  gtk_widget_show_all(win);controls();
  const char*args[]={"./pdv-worker","init",NULL};gchar*out=NULL;if(!command(args,&out)){tell(out);g_free(out);return 1;}g_free(out);

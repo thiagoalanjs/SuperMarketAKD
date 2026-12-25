@@ -35,12 +35,14 @@ Para usar o banco existente intencionalmente, execute os mesmos comandos na raiz
 - Preço capturado no item, revalidado na conclusão; estoque revalidado na mesma transação. Sem reserva antecipada. Os totais e troco são inteiros de 64 bits em centavos, com limites de 40 itens distintos, 1–1000 unidades por item e preço máximo já existente.
 - A transação adquire o lock de escrita antes de consultar o carrinho. A biblioteca reaproveita Fcc_MOVIMENTO e o trigger de estoque; se uma baixa ou o registro final falhar, todas as baixas são revertidas.
 - Repetir o checkout do mesmo UUID e mesmo pagamento não baixa estoque novamente. UUID com pagamento divergente é rejeitado; carrinhos vendidos/cancelados não podem ser editados.
-- Fronteiras: pagamento exclusivamente simulado em dinheiro, sem descontos, fechamento de caixa, estorno de venda, controle fiscal, autorização/RBAC, integração TEF/PIX, impressora real ou PostgreSQL. A sessão GTK visual não foi validada na nuvem. Operações de leitura/adicionar/remover são síncronas e podem aguardar o SQLite; checkout usa subprocesso assíncrono. SQLite local e concorrência de processos no mesmo computador não equivalem a certificação distribuída em rede.
+- Fronteiras: pagamento exclusivamente simulado em dinheiro, sem descontos, fechamento de caixa, estorno de venda, controle fiscal, autorização/RBAC, integração TEF/PIX, impressora real ou PostgreSQL. A sessão GTK visual não foi validada na nuvem. Adicionar e finalizar usam subprocesso assíncrono; operações de leitura e remoção ainda podem aguardar o SQLite. O feedback da inclusão fica logo abaixo do campo SKU/EAN. SQLite local e concorrência de processos no mesmo computador não equivalem a certificação distribuída em rede.
 
 ## Testes reproduzíveis
 
 ```bash
 ./test-pdv.sh
+./test-pdv-add.sh           # GIO + worker real, sem display
+./test-pdv-add.sh --visual  # clique e Enter via GTK, em sessão gráfica
 PDV_STRESS=100 ./test-pdv.sh
 python3 homologar.py
 python3 homologar.py --live
