@@ -2,6 +2,22 @@
 
 A native desktop inventory management application for Ubuntu/Linux, written in akdLang with a C-based GTK3/GIO presentation bridge. No web server or external database is required.
 
+## Screenshots
+
+Actual desktop captures from local beta testing on December 25, 2026. The interface is shown in Brazilian Portuguese; some controls have been refined since these captures.
+
+### Inventory management
+
+![SuperMarketAKD inventory dashboard and product registration dialog](docs/screenshots/inventory-dashboard.png)
+
+*Inventory dashboard: product catalog, department filters, stock movements, external price references and product registration.*
+
+### Point of sale (PDVAKD)
+
+![PDVAKD checkout showing a completed simulated sale and change](docs/screenshots/pdv-sale.png)
+
+*Completed laboratory checkout: a BRL 12.99 item, BRL 20.00 in simulated cash, and BRL 7.01 in change. No real payment or fiscal document is issued.*
+
 ## Installation and usage
 
 With the akdLang beta compiler installed and available as `akdlangc`:
