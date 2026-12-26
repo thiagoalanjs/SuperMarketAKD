@@ -1,65 +1,65 @@
-# PDVAKD — laboratório de integração com SuperMarketAKD
+# PDVAKD | SuperMarketAKD point-of-sale integration lab
 
-Protótipo acadêmico nativo para exigir da akdLang (AKDB, AKJSON, AKREGEX, AKSTR, AKTIME, AKCONVERT e AKSYS) em uma aplicação transacional. O C/GTK3/GIO/Cairo/Pango cuida da interface, entrada de teclado, subprocessos e PDF. O **domínio**, incluindo carrinho persistente, cálculos, validações, concorrência, revalidação de preço e rollback, está em akdLang.
+A native academic prototype exercising akdLang (AKDB, AKJSON, AKREGEX, AKSTR, AKTIME, AKCONVERT, and AKSYS) in a transactional application. C/GTK3/GIO/Cairo/Pango handles presentation, keyboard input, subprocesses, and PDF generation. The **domain logic**, including persistent carts, calculations, validation, concurrency, price revalidation, and rollback, is written in akdLang.
 
-## Experimente sem arriscar o estoque existente
+## Try it without risking existing inventory
 
-Na raiz do repositório, com o compilador e dependências GTK3 instalados:
+From the repository root, with the compiler and GTK3 dependencies installed:
 
 ```bash
 ./build.sh
 LAB="$(./pdv-lab.sh)"
 cd "$LAB"
 ./run.sh &                       # SuperMarketAKD
-./pdv-run.sh CAIXA-01 &           # Caixa A
-./pdv-run.sh CAIXA-02 &           # Caixa B
+./pdv-run.sh CAIXA-01 &           # Register A
+./pdv-run.sh CAIXA-02 &           # Register B
 wait
 ```
 
-O laboratório cria uma pasta independente e não copia seu banco operacional ou fotos locais. O catálogo real é o da aplicação; somente três produtos recebem saldos e preços explicitamente de teste: SKU-0001, SKU-0002 e EAN 7896791904336. Por padrão o restante mantém saldo e preço zerados. Para o laboratório, não é necessário comprar leitor ou impressora.
+The lab creates an independent directory without copying the operational database or local photos. It uses the application's actual catalog. Only three products receive explicitly labeled test quantities and prices: SKU-0001, SKU-0002, and EAN 7896791904336. All others start with zero stock and unset prices. No barcode scanner or printer purchase is needed.
 
-- Digite **SKU-0001** nos dois PDVs, pressione Enter e veja R$ 12,99. Existe uma única unidade. No primeiro caixa, informe R$ 20,00 e confirme. O troco é R$ 7,01. No segundo, a venda é recusada sem baixa adicional.
-- No estoque, clique **Atualizar estoque**; o saldo deve ser zero e o histórico deve identificar a venda pelo UUID.
-- Em um caixa vendido, salve o comprovante PDF não fiscal. Um leitor USB no modo teclado pode preencher o mesmo campo de EAN, mas o periférico físico não foi homologado.
-- Abra Novo carrinho; teste preço alterado, remoção, pagamento insuficiente e cancelamento.
-- Cada carrinho tem UUID visível e persistente. Fechar a janela não equivale a cancelar. Para recuperar uma operação depois de fechar, execute `./pdv-run.sh CAIXA-01 UUID` usando o identificador mostrado. O caixa original é recuperado do banco. Repita a finalização com o mesmo valor se houver dúvida, sem duplicar baixas.
+- Enter **SKU-0001** in both registers and press Enter to see BRL 12.99. Only one unit exists. At the first register, enter BRL 20.00 and confirm; change is BRL 7.01. The second sale is rejected without another stock deduction.
+- In the inventory application, click **Atualizar estoque** (Refresh stock). The balance should be zero and the history should identify the sale by UUID.
+- At a register with a completed sale, save the non-fiscal PDF receipt. A USB scanner in keyboard mode can populate the same EAN field, but physical hardware has not been validated.
+- Open **Novo carrinho** (New cart). Test changed prices, item removal, insufficient payment, and cancellation.
+- Each cart has a visible, persistent UUID. Closing the window does not cancel the cart. To recover an operation after closing it, run `./pdv-run.sh CAIXA-01 UUID` with the displayed identifier. The original register is recovered from the database. If necessary, retry checkout with the same payment amount without duplicating stock deductions.
 
-Para usar o banco existente intencionalmente, execute os mesmos comandos na raiz original **sem** criar o LAB. Atenção: a confirmação altera realmente o estoque SQLite desse diretório, embora o dinheiro seja simulado. Faça backup com as aplicações fechadas antes de experimentar com dados importantes. Não use este protótipo comercialmente.
+To intentionally use the existing database, run the same commands in the original project root **without** creating the lab. Confirmation really changes inventory in that directory's SQLite database, even though payment is simulated. Back up important data with all applications closed before experimenting. Do not use this prototype commercially.
 
-## Arquitetura e invariantes
+## Architecture and invariants
 
-- `lib/pdv.akdl`: biblioteca de domínio. Tabelas novas `pdv_carrinhos` e `pdv_itens`; a tabela de produtos, referências e o histórico de estoque permanecem os mesmos. Migração aditiva, idempotente, sem alterar colunas existentes.
-- `pdv_worker.akdl`: executável CLI nativo para os comandos init, new, add, remove, summary, checkout, cancel. SQLite compartilhado no diretório `dados`.
-- `pdv_main.akdl` + `native/pdv.akdl`: entrada akdLang e interface FFI.
-- `native/pdv.c`: janela, entrada EAN/SKU, exibição de centavos vindos do worker, checkout assíncrono e PDF local não fiscal.
-- Preço capturado no item, revalidado na conclusão; estoque revalidado na mesma transação. Sem reserva antecipada. Os totais e troco são inteiros de 64 bits em centavos, com limites de 40 itens distintos, 1–1000 unidades por item e preço máximo já existente.
-- A transação adquire o lock de escrita antes de consultar o carrinho. A biblioteca reaproveita Fcc_MOVIMENTO e o trigger de estoque; se uma baixa ou o registro final falhar, todas as baixas são revertidas.
-- Repetir o checkout do mesmo UUID e mesmo pagamento não baixa estoque novamente. UUID com pagamento divergente é rejeitado; carrinhos vendidos/cancelados não podem ser editados.
-- Fronteiras: pagamento exclusivamente simulado em dinheiro, sem descontos, fechamento de caixa, estorno de venda, controle fiscal, autorização/RBAC, integração TEF/PIX, impressora real ou PostgreSQL. A sessão GTK visual não foi validada na nuvem. Adicionar e finalizar usam subprocesso assíncrono; operações de leitura e remoção ainda podem aguardar o SQLite. O feedback da inclusão fica logo abaixo do campo SKU/EAN. SQLite local e concorrência de processos no mesmo computador não equivalem a certificação distribuída em rede.
+- `lib/pdv.akdl`: domain library. Adds `pdv_carrinhos` and `pdv_itens` tables; existing product, reference, and stock-history tables remain unchanged. Migration is additive and idempotent, with no existing-column changes.
+- `pdv_worker.akdl`: native CLI executable for init, new, add, remove, summary, checkout, and cancel. SQLite is shared in the `dados` directory.
+- `pdv_main.akdl` + `native/pdv.akdl`: akdLang entry point and FFI interface.
+- `native/pdv.c`: window, EAN/SKU input, display of integer cents returned by the worker, asynchronous checkout, and local non-fiscal PDF.
+- Item prices are captured and revalidated at checkout; stock is revalidated within the same transaction. There is no advance reservation. Totals and change use 64-bit integer cents, with limits of 40 distinct items, 1–1,000 units per item, and the existing maximum price.
+- The transaction obtains the write lock before reading the cart. The library reuses Fcc_MOVIMENTO and the inventory trigger; failure during a deduction or final recording rolls back all deductions.
+- Repeating checkout with the same UUID and payment does not deduct stock again. A mismatched payment for the same UUID is rejected, and sold/canceled carts cannot be edited.
+- Scope limits: simulated cash payments only; no discounts, register closing, sale reversal, fiscal control, authorization/RBAC, TEF/PIX integration, physical printer, or PostgreSQL. The visual GTK session was not validated in the cloud. Add and checkout use asynchronous subprocesses; read and removal operations may still wait for SQLite. Add-item feedback appears immediately below the SKU/EAN field. Local SQLite and same-machine process concurrency do not constitute certification for distributed network use.
 
-## Testes reproduzíveis
+## Reproducible tests
 
 ```bash
 ./test-pdv.sh
-./test-pdv-add.sh           # GIO + worker real, sem display
-./test-pdv-add.sh --visual  # clique e Enter via GTK, em sessão gráfica
+./test-pdv-add.sh           # GIO + real worker, no display
+./test-pdv-add.sh --visual  # GTK click and Enter, graphical session
 PDV_STRESS=100 ./test-pdv.sh
 python3 homologar.py
 python3 homologar.py --live
 ```
 
-As campanhas usam bancos descartáveis, nunca o banco do usuário. Os resultados do PDV são salvos em `evidencias-pdv-local/`, com logs, JUnit, JSON, SHA-256 e PDF de fixture. Os testes automáticos do estoque continuam separados. A referência Open Prices é consulta real opcional, pode estar indisponível e não participa da decisão de preço no PDV.
+Campaigns use disposable databases, never the user's database. POS results are saved in `evidencias-pdv-local/` with logs, JUnit, JSON, SHA-256 hashes, and a fixture PDF. Automated inventory tests remain separate. The optional Open Prices request is live, may be unavailable, and does not determine POS selling prices.
 
-## Roteiro visual pendente
+## Pending visual test plan
 
-| ID | Passo | Resultado esperado |
+| ID | Step | Expected result |
 |---|---|---|
-| PVIS-01 | Inicialize laboratório e dois caixas. | Janelas distintas, IDs e estoque compartilhado. |
-| PVIS-02 | Digite EAN/SKU e Enter; adicione, remova, confira total. | Carrinho corresponde ao worker e não altera estoque antes da venda. |
-| PVIS-03 | Nos dois caixas, adicione SKU-0001 e tente concluir. | Um vende; outro recebe aviso, sem saldo negativo. |
-| PVIS-04 | Tente recebido insuficiente; corrija e confirme. | Erro mantém carrinho; após sucesso, troco e estado corretos. |
-| PVIS-05 | Salve PDF de uma venda. | Arquivo válido, sem finalidade fiscal, com SKU, itens, caixa, total e troco. |
-| PVIS-06 | Feche e recupere por UUID; abra Novo carrinho. | Venda/carrinho recuperado; não há duplicidade. |
-| PVIS-07 | Clique Atualizar estoque no SuperMarketAKD. | Estoque e histórico refletem a baixa do PDV. |
+| PVIS-01 | Start the lab and two registers. | Distinct windows, IDs, and shared stock. |
+| PVIS-02 | Enter EAN/SKU and press Enter; add, remove, and verify total. | Cart matches the worker and does not change stock before checkout. |
+| PVIS-03 | Add SKU-0001 at both registers and attempt checkout. | One sale succeeds; the other receives a warning; no negative balance. |
+| PVIS-04 | Enter insufficient payment, correct it, and confirm. | Error preserves cart; correct change and state after success. |
+| PVIS-05 | Save a sale PDF. | Valid non-fiscal file with SKU, items, register, total, and change. |
+| PVIS-06 | Close and recover by UUID; open a new cart. | Existing sale/cart recovered without duplicates. |
+| PVIS-07 | Click Refresh stock in SuperMarketAKD. | Stock and history reflect the POS deduction. |
 
-Registre screenshot e resultado observado. Estes cenários estão pendentes de interação gráfica, não foram marcados como aprovados com base em execução headless.
+Record screenshots and observed results. These scenarios are pending graphical interaction; they were not marked as passed on the basis of headless execution.
