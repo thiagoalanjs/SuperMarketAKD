@@ -1,0 +1,394 @@
+// AKQUALY: testes de integracao em akdLang, cada caso com SQLite em memoria.
+CALL_LIB AKQUALY;
+CALL_LIB AKDB;
+CALL_LIB AKJSON;
+IMPORT_LIB "../lib/estoque.akdl";
+IMPORT_LIB "../lib/precos.akdl";
+IMPORT_LIB "../lib/pdv.akdl";
+
+Database Fcc_FIXTURE() ::
+    Database $VR_D=Fcc_DBOPEN("sqlite",":memory:",3000);
+    IF $VR_D==NULL ::
+        ret NULL;
+    ::EIF
+    IF !Fcc_PDVSCHEMA($VR_D) || !Fcc_CADASTRAR($VR_D,"T-1","7896791904336","Arroz","Mercearia","Marca","Unidade","placeholder.jpg","Ilustração","") ::
+        Fcc_DBCLOSE($VR_D);
+        ret NULL;
+    ::EIF
+    ret $VR_D;
+::EFcc
+
+Int Fcc_NUM(Database $VR_D, Str $VR_SQL) ::
+    DbResult $VR_R=Fcc_DBQUERY($VR_D,$VR_SQL,Fcc_JSONARRAY());
+    IF $VR_R==NULL || Fcc_DBROWS($VR_R)!=1 ::
+        ret -1;
+    ::EIF
+    ret Fcc_DBINT($VR_R,0,0);
+::EFcc
+
+Str Fcc_TEXTOBANCO(Database $VR_D, Str $VR_SQL) ::
+    DbResult $VR_R=Fcc_DBQUERY($VR_D,$VR_SQL,Fcc_JSONARRAY());
+    IF $VR_R==NULL || Fcc_DBROWS($VR_R)!=1 ::
+        ret "";
+    ::EIF
+    ret Fcc_DBTEXT($VR_R,0,0);
+::EFcc
+
+Int Fcc_SALDO(Database $VR_D) ::
+    ret Fcc_NUM($VR_D,"SELECT estoque FROM produtos WHERE sku='T-1'");
+::EFcc
+
+Int Fcc_MOVIMENTOS(Database $VR_D) ::
+    ret Fcc_NUM($VR_D,"SELECT count(*) FROM movimentos");
+::EFcc
+
+Str Fcc_ID() ::
+    ret "00000000-0000-4000-8000-000000000001";
+::EFcc
+
+Bool Fcc_PREPARARPDV(Database $VR_D) ::
+    ret Fcc_PRECO($VR_D,"T-1",1299) && Fcc_MOVIMENTO($VR_D,"T-1",10,"Entrada") && Fcc_PDVNOVO($VR_D,Fcc_ID(),"CAIXA-01")==0;
+::EFcc
+
+Json Fcc_OBS(Str $VR_EAN, Str $VR_CUR, Double $VR_C, Str $VR_DATA, Str $VR_PAIS) ::
+    Json $VR_I=Fcc_JSONOBJECT();
+    Json $VR_L=Fcc_JSONOBJECT();
+    Fcc_JSONSET($VR_L,"osm_address_country_code",Fcc_JSONFROMSTR($VR_PAIS));
+    Fcc_JSONSET($VR_L,"osm_address_city",Fcc_JSONFROMSTR("Cidade de teste"));
+    Fcc_JSONSET($VR_L,"osm_name",Fcc_JSONFROMSTR("Loja de teste"));
+    Fcc_JSONSET($VR_I,"location",$VR_L);
+    Fcc_JSONSET($VR_I,"type",Fcc_JSONFROMSTR("PRODUCT"));
+    Fcc_JSONSET($VR_I,"product_code",Fcc_JSONFROMSTR($VR_EAN));
+    Fcc_JSONSET($VR_I,"currency",Fcc_JSONFROMSTR($VR_CUR));
+    Fcc_JSONSET($VR_I,"price",Fcc_JSONFROMDOUBLE($VR_C));
+    Fcc_JSONSET($VR_I,"date",Fcc_JSONFROMSTR($VR_DATA));
+    Json $VR_A=Fcc_JSONARRAY();
+    Fcc_JSONPUSH($VR_A,$VR_I);
+    Json $VR_D=Fcc_JSONOBJECT();
+    Fcc_JSONSET($VR_D,"items",$VR_A);
+    ret $VR_D;
+::EFcc
+
+Bool Fcc_CAD_01() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_CADASTRAR($VR_D,"T-2","","Pão d'água","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALSTR(Fcc_TEXTOBANCO($VR_D,"SELECT nome FROM produtos WHERE sku='T-2'"),"Pão d'água");
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_CAD_02() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_CADASTRAR($VR_D,"T-1","","Duplicado","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    Bool $VR_PASS=Fcc_ASSERTFALSE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT count(*) FROM produtos"),1);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_CAD_03() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_CADASTRAR($VR_D,"T-2","7896791904336","Duplicado","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    Bool $VR_PASS=Fcc_ASSERTFALSE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT count(*) FROM produtos"),1);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_CAD_04() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_CADASTRAR($VR_D,"T-2","","Produto","Inexistente","Marca","Unidade","placeholder.jpg","Ilustração","");
+    Bool $VR_PASS=Fcc_ASSERTFALSE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT count(*) FROM produtos"),1);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_CAD_05() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_CADASTRAR($VR_D,"T-2","","Produto","Padaria","Marca","Unidade","../imagem.jpg","Ilustração","");
+    Bool $VR_PASS=Fcc_ASSERTFALSE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT count(*) FROM produtos"),1);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_CAD_06() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_CADASTRAR($VR_D,"T-2","abc","Produto","Padaria","Marca","Unidade","placeholder.jpg","Ilustração","");
+    Bool $VR_PASS=Fcc_ASSERTFALSE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT count(*) FROM produtos"),1);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_EST_01() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_MOVIMENTO($VR_D,"T-1",10,"Entrada") && Fcc_MOVIMENTO($VR_D,"T-1",-4,"Venda");
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),6) && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),2);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_EST_02() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_MOVIMENTO($VR_D,"T-1",3,"Entrada") && !Fcc_MOVIMENTO($VR_D,"T-1",-4,"Excesso");
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),3) && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),1);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_EST_03() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_MOVIMENTO($VR_D,"T-1",0,"Zero");
+    Bool $VR_PASS=Fcc_ASSERTFALSE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),0) && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),0);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_EST_04() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_MOVIMENTO($VR_D,"AUSENTE",1,"Entrada");
+    Bool $VR_PASS=Fcc_ASSERTFALSE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),0);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_EST_05() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_MOVIMENTO($VR_D,"T-1",1000000,"Entrada") && !Fcc_MOVIMENTO($VR_D,"T-1",1,"Excesso");
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),1000000) && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),1);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PRE_01() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PRECO($VR_D,"T-1",1299);
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT preco FROM produtos WHERE sku='T-1'"),1299);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PRE_02() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PRECO($VR_D,"T-1",1299) && !Fcc_PRECO($VR_D,"T-1",-1);
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT preco FROM produtos WHERE sku='T-1'"),1299);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_API_01() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Json $VR_O=Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2024-12-21","BR"),"7896791904336");
+    Bool $VR_OK=Fcc_PRECO($VR_D,"T-1",1299) && $VR_O!=NULL && Fcc_GRAVARREF($VR_D,"T-1","7896791904336",$VR_O);
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT centavos FROM referencia"),1049) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT preco FROM produtos WHERE sku='T-1'"),1299);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_API_02() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Json $VR_O=Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2024-12-21","BR"),"7896791904336");
+    Bool $VR_OK=$VR_O!=NULL && Fcc_GRAVARREF($VR_D,"T-1","7896791904336",$VR_O) && Fcc_ASSOCIAR($VR_D,"T-1","7896791904337") && !Fcc_GRAVARREF($VR_D,"T-1","7896791904336",$VR_O);
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT count(*) FROM referencia"),0);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_API_03() ::
+    ret Fcc_ASSERTTRUE(Fcc_OBSERVACAO(Fcc_OBS("7896791904336","USD",10.49,"2024-12-21","BR"),"7896791904336")==NULL);
+::EFcc
+
+Bool Fcc_API_04() ::
+    ret Fcc_ASSERTTRUE(Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2024-12-21","US"),"7896791904336")==NULL);
+::EFcc
+
+Bool Fcc_API_05() ::
+    ret Fcc_ASSERTTRUE(Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",2.999,"2024-12-21","BR"),"7896791904336")==NULL);
+::EFcc
+
+Bool Fcc_API_06() ::
+    ret Fcc_ASSERTTRUE(Fcc_OBSERVACAO(Fcc_OBS("7896791904336","BRL",10.49,"2024-02-30","BR"),"7896791904336")==NULL);
+::EFcc
+
+Bool Fcc_PDV_01() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PREPARARPDV($VR_D) && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",2)==0 && Fcc_PDVADD($VR_D,Fcc_ID(),"7896791904336",1)==0;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT quantidade FROM pdv_itens"),3) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),10);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PDV_02() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PREPARARPDV($VR_D) && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",2)==0 && Fcc_PDVFINAL($VR_D,Fcc_ID(),3000)==0;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALSTR(Fcc_PDVESTADO($VR_D,Fcc_ID()),"VENDIDO") && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT total FROM pdv_carrinhos"),2598) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT troco FROM pdv_carrinhos"),402) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),8) && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),2);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PDV_03() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PREPARARPDV($VR_D) && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",2)==0 && Fcc_PDVFINAL($VR_D,Fcc_ID(),2597)==1;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALSTR(Fcc_PDVESTADO($VR_D,Fcc_ID()),"ABERTO") && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),10) && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),1);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PDV_04() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PREPARARPDV($VR_D) && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",2)==0 && Fcc_PDVCANCELA($VR_D,Fcc_ID())==0 && Fcc_PDVFINAL($VR_D,Fcc_ID(),3000)==1;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALSTR(Fcc_PDVESTADO($VR_D,Fcc_ID()),"CANCELADO") && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),10);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PDV_05() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PREPARARPDV($VR_D) && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",2)==0 && Fcc_PDVFINAL($VR_D,Fcc_ID(),3000)==0 && Fcc_PDVFINAL($VR_D,Fcc_ID(),3000)==0 && Fcc_PDVFINAL($VR_D,Fcc_ID(),3001)==1;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),8) && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),2) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT pago FROM pdv_carrinhos"),3000);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PDV_06() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_MOVIMENTO($VR_D,"T-1",10,"Entrada") && Fcc_PDVNOVO($VR_D,Fcc_ID(),"CAIXA-01")==0 && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",1)==1;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT count(*) FROM pdv_itens"),0) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),10);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PDV_07() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PREPARARPDV($VR_D) && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",2)==0 && Fcc_PRECO($VR_D,"T-1",1399) && Fcc_PDVFINAL($VR_D,Fcc_ID(),3000)==1;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALSTR(Fcc_PDVESTADO($VR_D,Fcc_ID()),"ABERTO") && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),10);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PDV_08() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Str $VR_ID2="00000000-0000-4000-8000-000000000002";
+    Bool $VR_OK=Fcc_PREPARARPDV($VR_D) && Fcc_PDVNOVO($VR_D,$VR_ID2,"CAIXA-02")==0 && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",8)==0 && Fcc_PDVADD($VR_D,$VR_ID2,"T-1",8)==0 && Fcc_PDVFINAL($VR_D,Fcc_ID(),11000)==0 && Fcc_PDVFINAL($VR_D,$VR_ID2,11000)==1;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),2) && Fcc_ASSERTEQUALSTR(Fcc_PDVESTADO($VR_D,$VR_ID2),"ABERTO") && Fcc_ASSERTEQUALINT(Fcc_MOVIMENTOS($VR_D),2);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Bool Fcc_PDV_09() ::
+    Database $VR_D=Fcc_FIXTURE();
+    IF $VR_D==NULL ::
+        ret FALSE;
+    ::EIF
+    Bool $VR_OK=Fcc_PREPARARPDV($VR_D) && Fcc_PDVADD($VR_D,Fcc_ID(),"T-1",1)==0 && Fcc_PDVREM($VR_D,Fcc_ID(),"T-1")==0 && Fcc_PDVFINAL($VR_D,Fcc_ID(),2000)==1;
+    Bool $VR_PASS=Fcc_ASSERTTRUE($VR_OK) && Fcc_ASSERTEQUALINT(Fcc_NUM($VR_D,"SELECT count(*) FROM pdv_itens"),0) && Fcc_ASSERTEQUALINT(Fcc_SALDO($VR_D),10);
+    Fcc_DBCLOSE($VR_D);
+    ret $VR_PASS;
+::EFcc
+
+Int Fcc_MAIN() ::
+    Qualy $VR_Q=Fcc_SUITE("SuperMarketAKD | Dominio e integracao");
+    Fcc_TEST($VR_Q,"CAD-01 | Cadastro com apostrofo",Fcc_CAD_01);
+    Fcc_TEST($VR_Q,"CAD-02 | SKU duplicado",Fcc_CAD_02);
+    Fcc_TEST($VR_Q,"CAD-03 | EAN duplicado",Fcc_CAD_03);
+    Fcc_TEST($VR_Q,"CAD-04 | Setor invalido",Fcc_CAD_04);
+    Fcc_TEST($VR_Q,"CAD-05 | Caminho de imagem invalido",Fcc_CAD_05);
+    Fcc_TEST($VR_Q,"CAD-06 | EAN nao numerico",Fcc_CAD_06);
+    Fcc_TEST($VR_Q,"EST-01 | Entrada e saida",Fcc_EST_01);
+    Fcc_TEST($VR_Q,"EST-02 | Estoque insuficiente",Fcc_EST_02);
+    Fcc_TEST($VR_Q,"EST-03 | Quantidade zero",Fcc_EST_03);
+    Fcc_TEST($VR_Q,"EST-04 | Produto ausente",Fcc_EST_04);
+    Fcc_TEST($VR_Q,"EST-05 | Limite de estoque",Fcc_EST_05);
+    Fcc_TEST($VR_Q,"PRE-01 | Preco em centavos exatos",Fcc_PRE_01);
+    Fcc_TEST($VR_Q,"PRE-02 | Preco negativo preserva valor",Fcc_PRE_02);
+    Fcc_TEST($VR_Q,"API-01 | Referencia nao altera preco local",Fcc_API_01);
+    Fcc_TEST($VR_Q,"API-02 | EAN alterado invalida referencia",Fcc_API_02);
+    Fcc_TEST($VR_Q,"API-03 | Moeda estrangeira",Fcc_API_03);
+    Fcc_TEST($VR_Q,"API-04 | Pais estrangeiro",Fcc_API_04);
+    Fcc_TEST($VR_Q,"API-05 | Fracao de centavo",Fcc_API_05);
+    Fcc_TEST($VR_Q,"API-06 | Data inexistente",Fcc_API_06);
+    Fcc_TEST($VR_Q,"PDV-01 | Adicionar por SKU e EAN",Fcc_PDV_01);
+    Fcc_TEST($VR_Q,"PDV-02 | Venda e troco",Fcc_PDV_02);
+    Fcc_TEST($VR_Q,"PDV-03 | Pagamento insuficiente",Fcc_PDV_03);
+    Fcc_TEST($VR_Q,"PDV-04 | Cancelamento sem baixa",Fcc_PDV_04);
+    Fcc_TEST($VR_Q,"PDV-05 | Repeticao da venda idempotente",Fcc_PDV_05);
+    Fcc_TEST($VR_Q,"PDV-06 | Produto sem preco",Fcc_PDV_06);
+    Fcc_TEST($VR_Q,"PDV-07 | Preco alterado entre leitura e venda",Fcc_PDV_07);
+    Fcc_TEST($VR_Q,"PDV-08 | Dois caixas disputam estoque",Fcc_PDV_08);
+    Fcc_TEST($VR_Q,"PDV-09 | Remover item",Fcc_PDV_09);
+    Psh >> "AKQUALY: " >> Fcc_TESTPASSED($VR_Q) >> "/" >> Fcc_TESTCOUNT($VR_Q) >> " aprovados; falhas: " >> Fcc_TESTFAILED($VR_Q) >> " | ignorados: " >> Fcc_TESTSKIPPED($VR_Q) \L;
+    IF !Fcc_REPORTJSON($VR_Q,"resultado.json") || !Fcc_REPORTJUNIT($VR_Q,"junit.xml") ::
+        Psh >> Fcc_QUALYERR() \L;
+        ret 1;
+    ::EIF
+    IF Fcc_TESTSKIPPED($VR_Q)!=0 ::
+        ret 1;
+    ::EIF
+    ret Fcc_TESTEXIT($VR_Q);
+::EFcc
