@@ -1,6 +1,18 @@
 # SuperMarketAKD | Academic beta
 
-A native desktop inventory management application for Ubuntu/Linux, written in akdLang with a C-based GTK3/GIO presentation bridge. No web server or external database is required.
+**An applied demonstration of [akdLang](https://github.com/thiagoalanjs/akdlang)** (Academic Knowledge Development Language), designed to exercise the language in a realistic inventory and point-of-sale workflow.
+
+SuperMarketAKD is a native desktop application for Ubuntu/Linux. Business rules, persistence, external API integration and sales calculations are implemented in akdLang; C/GTK3/GIO provides the native presentation bridge. No web server or external database is required.
+
+> **Project status:** Educational and experimental beta. This project showcases the language's capabilities and provides an integration-testing reference for developers. It is not a commercial or production-ready supermarket management system, and its point-of-sale payments are simulated.
+
+## What this example demonstrates
+
+- Modular akdLang source files and integration with native libraries.
+- SQLite persistence (AKDB), external HTTP requests (AKNET) and JSON processing (AKJSON).
+- Stock and price validation, transactional sales, and concurrency across multiple checkout instances.
+- Native graphical interfaces through a C-based bridge, while keeping domain logic in akdLang.
+- Reproducible functional and security checks, including failure paths and simulated payments.
 
 ## Screenshots
 
